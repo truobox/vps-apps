@@ -1,31 +1,35 @@
-# Instalar n8n en un VPS
+**English** · [Español](README.es.md)
 
-**n8n**: automatización de flujos de trabajo (alternativa self-hosted a Zapier y Make). Esta es la receta con la que Truobox arma su VPS de n8n en un clic, y la misma que puedes correr en cualquier VPS con Ubuntu o Debian.
+# How to install n8n on a VPS (Docker, HTTPS, one command)
 
-## Opción 1: VPS de Truobox con n8n en un clic
+**n8n**: workflow automation (a self-hosted alternative to Zapier and Make). This is the recipe Truobox uses to build its one-click n8n VPS, and the same one you can run on any Ubuntu or Debian VPS.
 
-Al crear tu VPS en [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=n8n) eliges **n8n** y el servidor arranca con la app instalada, sus claves propias y el certificado HTTPS. Al entrar por SSH ves cómo acceder.
+## Option 1: Truobox VPS with n8n in one click
 
-## Opción 2: en tu propio VPS, con un comando
+When you create your VPS at [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=n8n) you pick **n8n** and the server boots with the app installed, its own passwords and an HTTPS certificate. Log in over SSH to see how to access it.
 
-Requisitos:
+## Option 2: on your own VPS, with one command
 
-- Ubuntu 24.04 (o Debian 12 / Ubuntu 22.04 en adelante), con acceso root.
-- Al menos **1 GB de RAM** y **10 GB** libres en disco.
-- Un dominio o subdominio con un registro A hacia la IP del VPS. Si todavía no tienes uno, se usa `<tu-ip>.sslip.io` y el HTTPS funciona igual.
-- Puertos 80 y 443 abiertos.
+Requirements:
+
+- Ubuntu 24.04 (or Debian 12 / Ubuntu 22.04 and later), with root access.
+- At least **1 GB of RAM** and **10 GB** of free disk.
+- A domain or subdomain with an A record pointing to the VPS IP. If you don't have one yet, `<your-ip>.sslip.io` is used and HTTPS works the same.
+- Ports 80, 443 open.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh | sudo bash -s -- n8n
 ```
 
-Con el dominio de antemano, sin preguntas:
+Server messages are in English. For Spanish, add `TRUOBOX_LANG=es` after `sudo`.
+
+With the domain up front, no questions asked:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh | sudo DOMAIN=n8n.tudominio.com bash -s -- n8n
+curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh | sudo DOMAIN=n8n.yourdomain.com bash -s -- n8n
 ```
 
-Si prefieres revisar el script antes de correrlo (es buena práctica):
+If you'd rather review the script before running it (good practice):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh -o install.sh
@@ -33,57 +37,57 @@ less install.sh
 sudo bash install.sh n8n
 ```
 
-## Qué instala
+## What it installs
 
-- Docker y Docker Compose (si no están)
-- n8n con su clave de cifrado propia
-- Caddy como proxy con certificado HTTPS automático
+- Docker and Docker Compose (if missing)
+- n8n with its own encryption key
+- Caddy as a reverse proxy with automatic HTTPS
 
-Las contraseñas y claves se generan **en cada servidor** la primera vez que arranca; ninguna viene en la imagen ni de ejemplo. Correr el instalador de nuevo no las cambia.
+Passwords and keys are generated **on each server** the first time it boots; none ship in the image or as examples. Running the installer again does not change them.
 
-## Acceso
+## Access
 
-https://tu-dominio
+https://your-domain
 
-Los datos de acceso también aparecen al conectarte por SSH.
+The access details are also shown when you log in over SSH.
 
-## Usar tu propio dominio
+## Use your own domain
 
-Crea un registro A hacia la IP del VPS y corre:
+Create an A record pointing to the VPS IP and run:
 
 ```bash
-truobox-domain n8n.tudominio.com
+truobox-domain n8n.yourdomain.com
 ```
 
-## Actualizar
+## Update
 
 ```
 cd /opt/n8n && docker compose pull && docker compose up -d
 ```
 
-## Preguntas frecuentes
+## Frequently asked questions
 
-**¿Funcionan los webhooks?**
-Sí. El instalador configura `WEBHOOK_URL` con tu dominio en HTTPS, que es lo que piden Telegram, WhatsApp, Stripe y la mayoría de los servicios.
+**Do webhooks work?**
+Yes. The installer sets `WEBHOOK_URL` to your HTTPS domain, which is what Telegram, WhatsApp, Stripe and most services require.
 
-**¿Cuánta RAM necesita n8n?**
-Con 1 GB arranca; para flujos con muchos datos o ejecuciones en paralelo conviene 2 a 4 GB.
+**How much RAM does n8n need?**
+It starts with 1 GB; for workflows with a lot of data or parallel executions, 2 to 4 GB is better.
 
-**¿Qué pasa si pierdo el archivo .env?**
-Guarda una copia de `/opt/n8n/.env`: sin `N8N_ENCRYPTION_KEY` no se pueden leer las credenciales que n8n guardó.
+**What if I lose the .env file?**
+Keep a copy of `/opt/n8n/.env`: without `N8N_ENCRYPTION_KEY` the credentials n8n saved cannot be read.
 
-## Cómo está hecha
+## How it's built
 
-| Carpeta | Qué hace |
+| Folder | What it does |
 |---|---|
-| [`scripts/`](scripts/) | Se corre al armar la imagen: instala n8n y descarga lo necesario. Sin claves. |
-| [`files/`](files/) | Archivos que se copian al servidor tal cual (configuración, mensaje de bienvenida). |
-| [`files/var/lib/cloud/scripts/per-instance/001_onboot`](files/var/lib/cloud/scripts/per-instance/001_onboot) | Primer arranque de cada servidor: genera sus claves y deja la app funcionando. |
+| [`scripts/`](scripts/) | Runs while the image is built: installs n8n and downloads what it needs. No secrets. |
+| [`files/`](files/) | Files copied to the server as is (configuration, welcome message). |
+| [`files/var/lib/cloud/scripts/per-instance/001_onboot`](files/var/lib/cloud/scripts/per-instance/001_onboot) | First boot of each server: generates its own keys and leaves the app running. |
 
 ---
 
-Documentación oficial de n8n: https://docs.n8n.io/hosting/
+Official n8n documentation: https://docs.n8n.io/hosting/
 
-Otras apps: [Coolify](../coolify/) · [WordPress](../wordpress/) · [Supabase](../supabase/) · [Portainer](../portainer/) · [OpenClaw](../openclaw/) · [EasyPanel](../easypanel/) · [CyberPanel](../cyberpanel/) · [Servidor de Minecraft](../minecraft/)
+Other apps: [Coolify](../coolify/) · [WordPress](../wordpress/) · [Supabase](../supabase/) · [Portainer](../portainer/) · [OpenClaw](../openclaw/) · [EasyPanel](../easypanel/) · [CyberPanel](../cyberpanel/) · [Minecraft Server](../minecraft/)
 
-<sub>instalar n8n en VPS · n8n self hosted · n8n docker compose · n8n con HTTPS</sub>
+<sub>install n8n on VPS · n8n self hosted · n8n docker compose · n8n with HTTPS · self-hosted Zapier alternative</sub>

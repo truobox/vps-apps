@@ -16,7 +16,7 @@ fi
 # Same layout as Supabase's own setup.sh: a copy of docker/ plus .supabase-version,
 # so the official update.sh can upgrade it later. Kept as is on re-runs.
 if [ ! -f "$APP_DIR/docker-compose.yml" ]; then
-  info "Descargando la configuración oficial de Supabase ($SUPABASE_REF)"
+  info "$(t "Downloading Supabase's official configuration ($SUPABASE_REF)" "Descargando la configuración oficial de Supabase ($SUPABASE_REF)")"
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
   git clone --quiet --depth 1 --filter=blob:none --no-checkout --branch "$SUPABASE_REF" \
@@ -37,7 +37,7 @@ fw_allow 80/tcp 443/tcp 443/udp
 
 # Images go into the image now so first boot does not download them. .env.example only fills
 # in compose variables for the pull; nothing from it is kept.
-info "Descargando las imágenes de Supabase"
+info "$(t "Downloading Supabase's images" "Descargando las imágenes de Supabase")"
 (cd "$APP_DIR" && docker compose --env-file .env.example \
   -f docker-compose.yml -f docker-compose.override.yml pull -q)
 # Used once on first boot by utils/add-new-auth-keys.sh to create the asymmetric keys.

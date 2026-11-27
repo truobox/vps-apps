@@ -4,6 +4,7 @@ status=$(grep '^INSTALL_STATUS=' /opt/cyberpanel/.env 2>/dev/null | cut -d= -f2-
 ip=$(cat /var/lib/truobox/public_ip 2>/dev/null)
 [ -n "$ip" ] || ip=$(hostname -I 2>/dev/null | awk '{print $1}')
 
+if [ "$(cat /etc/truobox/lang 2>/dev/null)" = "es" ]; then
 case "$status" in
   ready) ;;
   failed)
@@ -14,7 +15,7 @@ case "$status" in
     CyberPanel necesita un VPS limpio: lo más rápido es reinstalar el VPS
     con esta app y empezar de nuevo.
 
-  Guía: https://github.com/truobox/vps-apps/tree/main/apps/cyberpanel
+  Guía: https://github.com/truobox/vps-apps/blob/main/apps/cyberpanel/README.es.md
 EOM
     exit 0 ;;
   *)
@@ -23,7 +24,7 @@ EOM
   CyberPanel se está instalando (tarda entre 10 y 20 minutos).
     Sigue el avance:  tail -f /var/log/truobox-cyberpanel-install.log
 
-  Guía: https://github.com/truobox/vps-apps/tree/main/apps/cyberpanel
+  Guía: https://github.com/truobox/vps-apps/blob/main/apps/cyberpanel/README.es.md
 EOM
     exit 0 ;;
 esac
@@ -46,7 +47,55 @@ cat <<EOM
                  /etc/cyberpanel/webadmin_passwd)
     Actualizar:  sh <(curl -fsSL https://raw.githubusercontent.com/usmannasir/cyberpanel/stable/preUpgrade.sh)
 
-  Guía: https://github.com/truobox/vps-apps/tree/main/apps/cyberpanel
+  Guía: https://github.com/truobox/vps-apps/blob/main/apps/cyberpanel/README.es.md
 
   Para borrar este mensaje: rm -f $(readlink -f "$0")
 EOM
+else
+case "$status" in
+  ready) ;;
+  failed)
+    cat <<EOM
+
+  The CyberPanel installation did not finish correctly.
+    Check the log:  tail -n 50 /var/log/truobox-cyberpanel-install.log
+    CyberPanel needs a clean VPS: the fastest fix is to reinstall the VPS
+    with this app and start again.
+
+  Guide: https://github.com/truobox/vps-apps/tree/main/apps/cyberpanel
+EOM
+    exit 0 ;;
+  *)
+    cat <<EOM
+
+  CyberPanel is being installed (takes 10 to 20 minutes).
+    Follow the progress:  tail -f /var/log/truobox-cyberpanel-install.log
+
+  Guide: https://github.com/truobox/vps-apps/tree/main/apps/cyberpanel
+EOM
+    exit 0 ;;
+esac
+
+cat <<EOM
+
+  CyberPanel is ready at: https://${ip}:8090
+
+  Getting started
+    1. Log in with the user admin. The password was generated just for this
+       server:  cat /etc/cyberpanel/adminPass
+    2. The browser will warn about the certificate: it is self-signed until you
+       assign a domain to the panel (SSL > Hostname SSL).
+    3. Change the password whenever you want:  adminPass 'your-new-password'
+
+  Manage
+    Data:      /usr/local/CyberCP, sites in /home
+    Firewall:  firewalld (CyberPanel replaces ufw), also from the panel
+    WebAdmin:  https://${ip}:7080 (user admin, password in
+               /etc/cyberpanel/webadmin_passwd)
+    Update:    sh <(curl -fsSL https://raw.githubusercontent.com/usmannasir/cyberpanel/stable/preUpgrade.sh)
+
+  Guide: https://github.com/truobox/vps-apps/tree/main/apps/cyberpanel
+
+  To remove this message: rm -f $(readlink -f "$0")
+EOM
+fi

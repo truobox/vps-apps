@@ -20,6 +20,16 @@ variable "app" {
   description = "Folder under apps/ to build (n8n, wordpress, ...)."
 }
 
+variable "lang" {
+  type        = string
+  default     = "en"
+  description = "Language of the messages and MOTD on the server: en or es."
+  validation {
+    condition     = contains(["en", "es"], var.lang)
+    error_message = "The lang variable must be en or es."
+  }
+}
+
 variable "proxmox_url" {
   type        = string
   description = "API URL, e.g. https://pve.example.com:8006/api2/json"
@@ -112,7 +122,7 @@ build {
   sources = ["source.proxmox-clone.app"]
 
   provisioner "shell" {
-    inline = ["cloud-init status --wait || true", "mkdir -p /var/lib/truobox"]
+    inline = ["cloud-init status --wait || true", "mkdir -p /var/lib/truobox /etc/truobox", "echo ${var.lang} > /etc/truobox/lang"]
   }
 
   # Shared library, helper commands and Truobox MOTD header.
@@ -140,6 +150,7 @@ build {
   provisioner "shell" {
     environment_vars = [
       "TRUOBOX_MODE=image",
+      "TRUOBOX_LANG=${var.lang}",
       "DEBIAN_FRONTEND=noninteractive",
       "LC_ALL=C.UTF-8",
       "application_name=${local.app.name}",

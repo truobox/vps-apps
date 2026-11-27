@@ -3,17 +3,50 @@
   "name": "MyApp",
   "version": "latest",
   "baseImage": "ubuntu-24.04",
-  "commonScripts": ["010-docker.sh"],
+  "commonScripts": [
+    "010-docker.sh"
+  ],
   "needsDomain": true,
   "minRamMB": 1024,
   "minDiskGB": 10,
-  "what": "qué es la app, en una frase",
   "officialUrl": "https://example.com/",
   "docsUrl": "https://example.com/docs/",
-  "installs": ["Docker y Docker Compose (si no están)", "MyApp", "Caddy como proxy con certificado HTTPS automático"],
-  "access": "https://tu-dominio",
-  "ports": "80 y 443",
+  "ports": "80, 443",
   "updates": "cd /opt/myapp && docker compose pull && docker compose up -d",
-  "faq": [["Pregunta", "Respuesta."]],
-  "keywords": ["instalar MyApp en VPS"]
+  "what": "what the app is, in one sentence",
+  "installs": [
+    "Docker and Docker Compose (if missing)",
+    "MyApp",
+    "Caddy as a reverse proxy with automatic HTTPS"
+  ],
+  "access": "https://your-domain",
+  "faq": [
+    [
+      "Question?",
+      "Answer."
+    ]
+  ],
+  "keywords": [
+    "install MyApp on VPS",
+    "MyApp self hosted",
+    "MyApp docker compose"
+  ],
+  "es": {
+    "what": "qué es la app, en una frase",
+    "installs": [
+      "Docker y Docker Compose (si no están)",
+      "MyApp",
+      "Caddy como proxy con certificado HTTPS automático"
+    ],
+    "access": "https://tu-dominio",
+    "faq": [
+      [
+        "¿Pregunta?",
+        "Respuesta."
+      ]
+    ],
+    "keywords": [
+      "instalar MyApp en VPS"
+    ]
+  }
 }

@@ -23,7 +23,7 @@ fi
 env_put .env DOMAIN "$DOMAIN"
 
 if is_example JWT_SECRET; then
-  info "Generando las claves propias de este servidor"
+  info "$(t "Generating this server's own keys" "Generando las claves propias de este servidor")"
   sh ./utils/generate-keys.sh --update-env >/dev/null
 fi
 if [ -z "$(env_get .env SUPABASE_PUBLISHABLE_KEY)" ]; then
@@ -34,7 +34,7 @@ chmod 600 .env
 
 # Never start with the public example secrets.
 for key in JWT_SECRET ANON_KEY SERVICE_ROLE_KEY POSTGRES_PASSWORD DASHBOARD_PASSWORD SECRET_KEY_BASE VAULT_ENC_KEY; do
-  if is_example "$key"; then die "$key sigue con el valor de ejemplo; no se inicia Supabase."; fi
+  if is_example "$key"; then die "$(t "$key still has the example value; Supabase will not start." "$key sigue con el valor de ejemplo; no se inicia Supabase.")"; fi
 done
 
 if is_example POOLER_TENANT_ID; then env_put .env POOLER_TENANT_ID "$(random_secret 8)"; fi
@@ -53,10 +53,10 @@ write_caddyfile Caddyfile "$DOMAIN" "$CADDY_UPSTREAM"
 save_app_state
 
 # Studio can take a while to report healthy and the gateway waits for it: retry instead of failing.
-info "Iniciando Supabase"
+info "$(t "Starting Supabase" "Iniciando Supabase")"
 for attempt in 1 2 3; do
   if docker compose up -d; then break; fi
-  [ "$attempt" -lt 3 ] || die "Supabase no terminó de iniciar. Revisa: cd $APP_DIR && docker compose ps"
-  warn "Supabase aún no está listo (intento $attempt de 3); reintentando en 30 segundos."
+  [ "$attempt" -lt 3 ] || die "$(t "Supabase did not finish starting. Check: cd $APP_DIR && docker compose ps" "Supabase no terminó de iniciar. Revisa: cd $APP_DIR && docker compose ps")"
+  warn "$(t "Supabase is not ready yet (attempt $attempt of 3); retrying in 30 seconds." "Supabase aún no está listo (intento $attempt de 3); reintentando en 30 segundos.")"
   sleep 30
 done

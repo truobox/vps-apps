@@ -1,7 +1,9 @@
 #!/bin/sh
 # Truobox header, shown before each app's 99-one-click message.
-cat <<'EOM'
---------------------------------------------------------------------------------
-  Truobox · VPS para Latinoamérica · Soporte en español: truobox.com/soporte
---------------------------------------------------------------------------------
-EOM
+echo "--------------------------------------------------------------------------------"
+if [ "$(cat /etc/truobox/lang 2>/dev/null)" = "es" ]; then
+  echo "  Truobox · VPS para Latinoamérica · Soporte en español: truobox.com/soporte"
+else
+  echo "  Truobox · VPS for Latin America · Support: truobox.com/soporte"
+fi
+echo "--------------------------------------------------------------------------------"

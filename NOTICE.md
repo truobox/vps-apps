@@ -1,13 +1,17 @@
-# Créditos
+# Credits
 
-La estructura de este repositorio (una carpeta por app con `scripts/`, `files/`, primer arranque por cloud-init y mensaje de bienvenida) y partes de varias apps están adaptadas de [digitalocean/droplet-1-clicks](https://github.com/digitalocean/droplet-1-clicks), publicado por DigitalOcean bajo licencia MIT (commit `cab63cf`, 27 de noviembre de 2026). Los archivos derivados llevan la línea `Adapted from digitalocean/droplet-1-clicks (MIT).` al principio.
+The structure of this repository (one folder per app with `scripts/`, `files/`, first boot through cloud-init and a welcome message) and parts of several apps are adapted from [digitalocean/droplet-1-clicks](https://github.com/digitalocean/droplet-1-clicks), published by DigitalOcean under the MIT license (commit `cab63cf`, November 27, 2026). Derived files carry the line `Adapted from digitalocean/droplet-1-clicks (MIT).` at the top.
 
-Cambios principales respecto del original:
+Main changes from the original:
 
-- Las imágenes se construyen en Proxmox VE con Packer HCL2 (`packer/proxmox.pkr.hcl`), no en DigitalOcean.
-- Cada receta también se instala en cualquier VPS existente con `install.sh`, por el mismo camino que la imagen.
-- Docker se instala con el llavero de apt (no con `apt-key`, que está obsoleto).
-- Se quitaron las integraciones propias de DigitalOcean (agente del droplet, API de metadatos, inferencia y bases de datos administradas).
-- Textos para el usuario en español.
+- Images are built on Proxmox VE with Packer HCL2 (`packer/proxmox.pkr.hcl`), not on DigitalOcean.
+- Every recipe can also be installed on any existing VPS with `install.sh`, through the same steps as the image.
+- Docker is installed with an apt keyring (not with the deprecated `apt-key`).
+- DigitalOcean-specific integrations were removed (droplet agent, metadata API, inference and managed databases).
+- Customer-facing messages in English and Spanish (`TRUOBOX_LANG=es`).
 
-Cada app instalada conserva su propia licencia.
+Each installed app keeps its own license.
+
+---
+
+**Créditos (español):** la estructura y partes de varias apps están adaptadas de [digitalocean/droplet-1-clicks](https://github.com/digitalocean/droplet-1-clicks) (MIT, commit `cab63cf`). Cada app instalada conserva su propia licencia.

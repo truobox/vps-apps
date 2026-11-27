@@ -50,4 +50,5 @@ domain_after=$(grep -hs '^DOMAIN=' /opt/*/.env | head -1)
 [ "$domain_before" = "$domain_after" ] && echo "domain kept" || echo "DOMAIN CHANGED: $domain_before -> $domain_after"; echo "re-run exit=$code"; [ $code -eq 0 ] || tail -20 /tmp/rerun.log
 after=$(md5sum /opt/*/.env 2>/dev/null | md5sum)
 [ "$before" = "$after" ] && echo "secrets kept" || echo "SECRETS CHANGED"
+echo "language: $(cat /etc/truobox/lang)"
 echo "--- MOTD"; /etc/update-motd.d/99-one-click | head -8

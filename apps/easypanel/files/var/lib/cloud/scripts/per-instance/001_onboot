@@ -15,12 +15,12 @@ mkdir -p "$TRUOBOX_STATE"
 public_ip > "$TRUOBOX_STATE/public_ip" || true
 
 if docker service inspect easypanel >/dev/null 2>&1; then
-  info "EasyPanel ya está configurado en este servidor."
+  info "$(t "EasyPanel is already set up on this server." "EasyPanel ya está configurado en este servidor.")"
 else
-  if ss -Hltn '( sport = :80 or sport = :443 )' 2>/dev/null | grep -q .; then
-    die "los puertos 80 o 443 ya están en uso. EasyPanel necesita ambos libres (usa un VPS limpio)."
+  if grep -q . < <(ss -Hltn '( sport = :80 or sport = :443 )' 2>/dev/null); then
+    die "$(t "ports 80 or 443 are already in use. EasyPanel needs both free (use a clean VPS)." "los puertos 80 o 443 ya están en uso. EasyPanel necesita ambos libres (usa un VPS limpio).")"
   fi
-  info "Configurando EasyPanel con su contenedor oficial de instalación"
+  info "$(t "Setting up EasyPanel with its official setup container" "Configurando EasyPanel con su contenedor oficial de instalación")"
   docker run --rm \
     -v /etc/easypanel:/etc/easypanel \
     -v /var/run/docker.sock:/var/run/docker.sock:ro \

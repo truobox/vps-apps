@@ -26,7 +26,8 @@ jobs:
       - name: Generated docs are up to date
         run: |
           node scripts/build-docs.mjs
-          git diff --exit-code -- README.md apps/
+          git diff --exit-code -- README.md README.es.md apps/
+          test -z "$(git status --porcelain -- README.md README.es.md apps/)"
 
   packer:
     runs-on: ubuntu-latest

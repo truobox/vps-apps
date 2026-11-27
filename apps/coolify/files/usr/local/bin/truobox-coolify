@@ -15,7 +15,7 @@ ENV_FILE="$COOLIFY_DIR/source/.env"
 ADMIN_FILE=/root/coolify-admin.txt
 INSTALLER_URL=https://cdn.coollabs.io/coolify/install.sh
 
-[ "$(id -u)" -eq 0 ] || die "corre el comando como root."
+[ "$(id -u)" -eq 0 ] || die "$(t "run the command as root." "corre el comando como root.")"
 
 # Meets Coolify's password rules: upper and lower case, numbers and a symbol.
 admin_password() { printf '%s-Tb7' "$(openssl rand -base64 30 | tr -dc 'A-Za-z0-9' | cut -c1-20)"; }
@@ -38,11 +38,11 @@ cmd_install() {
 
   installer=$(mktemp)
   trap 'rm -f "$installer"' EXIT
-  curl -fsSL "$INSTALLER_URL" -o "$installer" || die "no pude descargar el instalador oficial de Coolify."
+  curl -fsSL "$INSTALLER_URL" -o "$installer" || die "$(t "could not download Coolify's official installer." "no pude descargar el instalador oficial de Coolify.")"
   # Since Coolify 4.6.0 the installer can pick a helper image version that does not exist;
   # pinning the helper to "latest" avoids it. The sed is a no-op once upstream changes that line.
   sed -i 's/^LATEST_HELPER_VERSION=\$(echo.*/LATEST_HELPER_VERSION=latest/' "$installer"
-  info "Instalando Coolify con su instalador oficial (tarda unos minutos)"
+  info "$(t "Installing Coolify with its official installer (takes a few minutes)" "Instalando Coolify con su instalador oficial (tarda unos minutos)")"
   bash "$installer"
 }
 
@@ -57,7 +57,7 @@ db() {
 allow_ssh_from_docker() {
   local port="$1" net
   command -v ufw >/dev/null 2>&1 || return 0
-  [ "$TRUOBOX_MODE" = "image" ] || ufw status 2>/dev/null | grep -q "Status: active" || return 0
+  [ "$TRUOBOX_MODE" = "image" ] || grep -q "Status: active" <<<"$(ufw status 2>/dev/null)" || return 0
   for net in $(docker network inspect bridge coolify --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}' 2>/dev/null); do
     case "$net" in *:*) continue ;; esac
     ufw insert 1 allow proto tcp from "$net" to any port "$port" comment 'Coolify to host SSH' >/dev/null 2>&1 \
@@ -67,7 +67,7 @@ allow_ssh_from_docker() {
 
 cmd_repair_ssh() {
   local port uuid="" key pub auth=/root/.ssh/authorized_keys
-  docker inspect coolify >/dev/null 2>&1 || die "Coolify no está instalado. Instálalo con: truobox-coolify install"
+  docker inspect coolify >/dev/null 2>&1 || die "$(t "Coolify is not installed. Install it with: truobox-coolify install" "Coolify no está instalado. Instálalo con: truobox-coolify install")"
   port=$(sshd -T 2>/dev/null | awk '$1 == "port" {print $2; exit}')
   port="${port:-22}"
 
@@ -81,7 +81,7 @@ cmd_repair_ssh() {
   key="$COOLIFY_DIR/ssh/keys/ssh_key@${uuid}"
   [ -n "$uuid" ] && [ -f "$key" ] || key="$COOLIFY_DIR/ssh/keys/id.root@host.docker.internal"
   pub=$(ssh-keygen -y -f "$key" 2>/dev/null | awk '{print $1" "$2}') \
-    || die "no encontré la llave con la que Coolify entra a este servidor ($key)."
+    || die "$(t "could not find the key Coolify uses to log in to this server ($key)." "no encontré la llave con la que Coolify entra a este servidor ($key).")"
 
   mkdir -p /root/.ssh && chmod 700 /root/.ssh
   touch "$auth" && chmod 600 "$auth"
@@ -89,27 +89,27 @@ cmd_repair_ssh() {
     # Same convention as the official installer: Coolify's key is the line with the comment "coolify".
     sed -i -E '/[[:space:]](root@)?coolify[[:space:]]*$/d' "$auth"
     printf '%s coolify\n' "$pub" >> "$auth"
-    info "Llave de Coolify autorizada para root."
+    info "$(t "Coolify's key authorized for root." "Llave de Coolify autorizada para root.")"
   fi
 
   # Coolify assumes SSH on port 22; follow this server's real port (only if nobody changed it in the panel).
   local updated=""
   [ "$port" = "22" ] || updated=$(db "UPDATE servers SET port = $port WHERE id = 0 AND CAST(port AS integer) = 22" 2>/dev/null || true)
   if [ "$updated" = "UPDATE 1" ]; then
-    info "Coolify usará el puerto SSH $port de este servidor."
+    info "$(t "Coolify will use this server's SSH port $port." "Coolify usará el puerto SSH $port de este servidor.")"
   fi
   allow_ssh_from_docker "$port"
 
   if ssh -i "$key" -p "$port" -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
        -o ConnectTimeout=5 -o LogLevel=ERROR root@127.0.0.1 true; then
-    info "Coolify puede conectarse a este servidor por SSH (puerto $port)."
+    info "$(t "Coolify can connect to this server over SSH (port $port)." "Coolify puede conectarse a este servidor por SSH (puerto $port).")"
   else
-    die "Coolify no puede entrar por SSH como root en el puerto $port. Revisa que PermitRootLogin permita llaves (prohibit-password) en /etc/ssh/sshd_config."
+    die "$(t "Coolify cannot log in over SSH as root on port $port. Check that PermitRootLogin allows keys (prohibit-password) in /etc/ssh/sshd_config." "Coolify no puede entrar por SSH como root en el puerto $port. Revisa que PermitRootLogin permita llaves (prohibit-password) en /etc/ssh/sshd_config.")"
   fi
 }
 
 case "${1:-}" in
   install|update) cmd_install ;;
   repair-ssh) cmd_repair_ssh ;;
-  *) echo "Uso: truobox-coolify install | update | repair-ssh" >&2; exit 1 ;;
+  *) echo "$(t "Usage" "Uso"): truobox-coolify install | update | repair-ssh" >&2; exit 1 ;;
 esac

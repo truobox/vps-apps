@@ -17,7 +17,7 @@ validate-%: init
 	packer validate -var app=$* packer/
 
 test-%:
-	docker run --rm --privileged -e CHECK -e WAIT -e E2E_SYSTEMD_SHIM -v vpsapps-e2e-$*:/var/lib/docker -v "$(CURDIR)":/src:ro ubuntu:24.04 bash /src/tests/e2e.sh $*
+	docker run --rm --privileged -e CHECK -e WAIT -e E2E_SYSTEMD_SHIM -e TRUOBOX_LANG -v vpsapps-e2e-$*:/var/lib/docker -v "$(CURDIR)":/src:ro ubuntu:24.04 bash /src/tests/e2e.sh $*
 	docker volume rm vpsapps-e2e-$*
 
 lint:

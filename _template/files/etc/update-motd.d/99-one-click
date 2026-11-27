@@ -1,6 +1,7 @@
 #!/bin/sh
 # Configured as part of the Truobox 1-Click build.
 domain=$(grep '^DOMAIN=' /opt/myapp/.env 2>/dev/null | cut -d= -f2-)
+if [ "$(cat /etc/truobox/lang 2>/dev/null)" = "es" ]; then
 cat <<EOM
 
   myapp está listo en: https://${domain:-<preparando...>}
@@ -15,7 +16,27 @@ cat <<EOM
     Logs:        cd /opt/myapp && docker compose logs -f myapp
     Actualizar:  cd /opt/myapp && docker compose pull && docker compose up -d
 
-  Guía: https://github.com/truobox/vps-apps/tree/main/apps/myapp
+  Guía: https://github.com/truobox/vps-apps/blob/main/apps/myapp/README.es.md
 
   Para borrar este mensaje: rm -f $(readlink -f "$0")
 EOM
+else
+cat <<EOM
+
+  myapp is ready at: https://${domain:-<preparing...>}
+
+  Getting started
+    1. Open the address and create the myapp owner account.
+    2. Your own domain? Create an A record to this server and run:
+         truobox-domain myapp.yourdomain.com
+
+  Manage
+    Files:    /opt/myapp  (docker-compose.yml, .env, Caddyfile)
+    Logs:     cd /opt/myapp && docker compose logs -f myapp
+    Update:   cd /opt/myapp && docker compose pull && docker compose up -d
+
+  Guide: https://github.com/truobox/vps-apps/tree/main/apps/myapp
+
+  To remove this message: rm -f $(readlink -f "$0")
+EOM
+fi

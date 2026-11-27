@@ -9,41 +9,79 @@
   "needsDomain": false,
   "minRamMB": 2048,
   "minDiskGB": 20,
-  "what": "panel para desplegar apps en Docker con plantillas de un clic",
   "officialUrl": "https://easypanel.io/",
   "docsUrl": "https://easypanel.io/docs",
+  "ports": "80, 443, 3000",
+  "updates": "From the EasyPanel dashboard itself, under Settings.",
+  "what": "a server control panel to deploy Docker apps with one-click templates",
   "installs": [
-    "Docker (si no está)",
-    "EasyPanel con su contenedor oficial de instalación, que activa Docker Swarm y trae su propio proxy (Traefik) con certificados HTTPS"
+    "Docker (if missing)",
+    "EasyPanel through its official setup container, which enables Docker Swarm and brings its own proxy (Traefik) with HTTPS certificates"
   ],
-  "access": "http://IP-del-VPS:3000 (después le asignas un dominio con HTTPS desde Settings)",
-  "ports": "80, 443 y 3000",
-  "updates": "Desde el propio panel de EasyPanel, en Settings.",
+  "access": "http://VPS-IP:3000 (then assign it a domain with HTTPS under Settings)",
   "faq": [
     [
-      "¿Necesito un VPS limpio?",
-      "Sí: EasyPanel necesita los puertos 80 y 443 libres. El instalador se detiene si ya están en uso."
+      "Do I need a clean VPS?",
+      "Yes: EasyPanel needs ports 80 and 443 free. The installer stops if they are already in use."
     ],
     [
-      "¿Quién es el administrador?",
-      "La primera cuenta que se crea en http://IP-del-VPS:3000. Entra y créala apenas el servidor esté listo."
+      "Who is the administrator?",
+      "The first account created at http://VPS-IP:3000. Open it and create that account as soon as the server is ready."
     ],
     [
-      "¿Cómo uso mi dominio?",
-      "Crea un registro A hacia el VPS y asígnalo al panel en Settings; EasyPanel emite el certificado HTTPS. Cada app que despliegues puede tener su propio dominio."
+      "How do I use my own domain?",
+      "Create an A record to the VPS and assign it to the panel under Settings; EasyPanel issues the HTTPS certificate. Each app you deploy can have its own domain."
     ],
     [
-      "¿Puedo cerrar el puerto 3000 con ufw?",
-      "No sirve: Docker publica el puerto por fuera de ufw. Con el dominio del panel funcionando, entra siempre por HTTPS."
+      "Can I close port 3000 with ufw?",
+      "It won't help: Docker publishes the port around ufw. Once the panel domain works, always use HTTPS."
     ],
     [
-      "¿Es gratis?",
-      "EasyPanel tiene un plan gratuito con límites y planes pagos; revisa las condiciones en su sitio."
+      "Is it free?",
+      "EasyPanel has a free plan with limits and paid plans; check the terms on its website."
     ]
   ],
   "keywords": [
-    "instalar EasyPanel en VPS",
+    "install EasyPanel on VPS",
+    "EasyPanel self hosted",
     "EasyPanel Ubuntu",
-    "panel Docker para VPS"
-  ]
+    "Docker control panel for VPS",
+    "self-hosted Heroku alternative"
+  ],
+  "es": {
+    "updates": "Desde el propio panel de EasyPanel, en Settings.",
+    "what": "panel para desplegar apps en Docker con plantillas de un clic",
+    "installs": [
+      "Docker (si no está)",
+      "EasyPanel con su contenedor oficial de instalación, que activa Docker Swarm y trae su propio proxy (Traefik) con certificados HTTPS"
+    ],
+    "access": "http://IP-del-VPS:3000 (después le asignas un dominio con HTTPS desde Settings)",
+    "faq": [
+      [
+        "¿Necesito un VPS limpio?",
+        "Sí: EasyPanel necesita los puertos 80 y 443 libres. El instalador se detiene si ya están en uso."
+      ],
+      [
+        "¿Quién es el administrador?",
+        "La primera cuenta que se crea en http://IP-del-VPS:3000. Entra y créala apenas el servidor esté listo."
+      ],
+      [
+        "¿Cómo uso mi dominio?",
+        "Crea un registro A hacia el VPS y asígnalo al panel en Settings; EasyPanel emite el certificado HTTPS. Cada app que despliegues puede tener su propio dominio."
+      ],
+      [
+        "¿Puedo cerrar el puerto 3000 con ufw?",
+        "No sirve: Docker publica el puerto por fuera de ufw. Con el dominio del panel funcionando, entra siempre por HTTPS."
+      ],
+      [
+        "¿Es gratis?",
+        "EasyPanel tiene un plan gratuito con límites y planes pagos; revisa las condiciones en su sitio."
+      ]
+    ],
+    "keywords": [
+      "instalar EasyPanel en VPS",
+      "EasyPanel Ubuntu",
+      "panel Docker para VPS"
+    ]
+  }
 }

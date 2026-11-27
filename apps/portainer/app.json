@@ -9,31 +9,57 @@
   "needsDomain": true,
   "minRamMB": 512,
   "minDiskGB": 5,
-  "what": "panel web para administrar contenedores, imágenes, volúmenes y redes de Docker",
   "officialUrl": "https://www.portainer.io/",
   "docsUrl": "https://docs.portainer.io/",
-  "installs": [
-    "Docker y Docker Compose (si no están)",
-    "Portainer CE (versión LTS)",
-    "Caddy como proxy con certificado HTTPS automático"
-  ],
-  "access": "https://tu-dominio",
-  "ports": "80 y 443",
+  "ports": "80, 443",
   "updates": "cd /opt/portainer && docker compose pull && docker compose up -d",
+  "what": "a web UI to manage Docker containers, images, volumes and networks",
+  "installs": [
+    "Docker and Docker Compose (if missing)",
+    "Portainer CE (LTS release)",
+    "Caddy as a reverse proxy with automatic HTTPS"
+  ],
+  "access": "https://your-domain",
   "faq": [
     [
-      "No me deja crear el usuario administrador",
-      "Portainer bloquea el alta si pasan 5 minutos sin crearlo. Corre `cd /opt/portainer && docker compose restart portainer` y vuelve a entrar."
+      "It won't let me create the admin user",
+      "Portainer locks the setup if 5 minutes pass without creating it. Run `cd /opt/portainer && docker compose restart portainer` and open it again."
     ],
     [
-      "¿Puedo desplegar otras apps desde Portainer?",
-      "Sí, desde Stacks pegas un docker-compose y lo levanta. Ojo: Caddy ya ocupa los puertos 80 y 443."
+      "Can I deploy other apps from Portainer?",
+      "Yes, under Stacks you paste a docker-compose file and it starts it. Note that Caddy already uses ports 80 and 443."
     ]
   ],
   "keywords": [
-    "instalar Portainer en VPS",
+    "install Portainer on VPS",
+    "Portainer self hosted",
     "Portainer docker compose",
-    "Portainer con HTTPS",
-    "panel Docker web"
-  ]
+    "Portainer with HTTPS",
+    "Docker web UI"
+  ],
+  "es": {
+    "what": "panel web para administrar contenedores, imágenes, volúmenes y redes de Docker",
+    "installs": [
+      "Docker y Docker Compose (si no están)",
+      "Portainer CE (versión LTS)",
+      "Caddy como proxy con certificado HTTPS automático"
+    ],
+    "access": "https://tu-dominio",
+    "faq": [
+      [
+        "No me deja crear el usuario administrador",
+        "Portainer bloquea el alta si pasan 5 minutos sin crearlo. Corre `cd /opt/portainer && docker compose restart portainer` y vuelve a entrar."
+      ],
+      [
+        "¿Puedo desplegar otras apps desde Portainer?",
+        "Sí, desde Stacks pegas un docker-compose y lo levanta. Ojo: Caddy ya ocupa los puertos 80 y 443."
+      ]
+    ],
+    "keywords": [
+      "instalar Portainer en VPS",
+      "Portainer docker compose",
+      "Portainer con HTTPS",
+      "panel Docker web"
+    ]
+  }
 }

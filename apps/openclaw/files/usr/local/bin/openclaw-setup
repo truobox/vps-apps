@@ -10,12 +10,13 @@
 set -euo pipefail
 # shellcheck source=/dev/null
 . /usr/local/lib/truobox/lib.sh
-[ "$(id -u)" -eq 0 ] || die "corre el comando como root."
+[ "$(id -u)" -eq 0 ] || die "$(t "run the command as root." "corre el comando como root.")"
 cd /opt/openclaw
 
 choice="${1:-}"
 if [ -z "$choice" ]; then
-  [ -t 0 ] || die "uso: openclaw-setup anthropic|openai|openrouter|otro"
+  [ -t 0 ] || die "$(t "usage: openclaw-setup anthropic|openai|openrouter|other" "uso: openclaw-setup anthropic|openai|openrouter|otro")"
+  if [ "$TRUOBOX_LANG" = "es" ]; then
   cat <<'EOM'
 
   ¿Qué proveedor de IA vas a usar con OpenClaw?
@@ -25,8 +26,19 @@ if [ -z "$choice" ]; then
     4) Otro proveedor o suscripción (asistente de OpenClaw)
 
 EOM
-  read -r -p "Elige 1-4: " n
-  case "$n" in 1) choice=anthropic ;; 2) choice=openai ;; 3) choice=openrouter ;; 4) choice=otro ;; *) die "opción no válida." ;; esac
+  else
+  cat <<'EOM'
+
+  Which AI provider will you use with OpenClaw?
+    1) Anthropic (Claude)    key at https://console.anthropic.com/settings/keys
+    2) OpenAI                key at https://platform.openai.com/api-keys
+    3) OpenRouter            key at https://openrouter.ai/keys (many models with a single key)
+    4) Another provider or subscription (OpenClaw's wizard)
+
+EOM
+  fi
+  read -r -p "$(t "Choose 1-4: " "Elige 1-4: ")" n
+  case "$n" in 1) choice=anthropic ;; 2) choice=openai ;; 3) choice=openrouter ;; 4) choice=otro ;; *) die "$(t "invalid option." "opción no válida.")" ;; esac
 fi
 
 case "$choice" in
@@ -34,42 +46,42 @@ case "$choice" in
   openai)     auth=openai-api-key;     var=OPENAI_API_KEY;     label="OpenAI" ;;
   openrouter) auth=openrouter-api-key; var=OPENROUTER_API_KEY; label="OpenRouter" ;;
   otro|other) auth="";                 var="";                 label="" ;;
-  *) die "proveedor desconocido: $choice (usa anthropic, openai, openrouter u otro)." ;;
+  *) die "$(t "unknown provider: $choice (use anthropic, openai, openrouter or other)." "proveedor desconocido: $choice (usa anthropic, openai, openrouter u otro).")" ;;
 esac
 
 key=""
 if [ -n "$var" ]; then
   key="${AI_API_KEY:-}"
   if [ -z "$key" ]; then
-    [ -t 0 ] || die "falta la llave: pásala en AI_API_KEY o corre el comando en una terminal."
-    read -r -s -p "Pega tu llave de $label (no se muestra): " key; echo
+    [ -t 0 ] || die "$(t "missing key: pass it in AI_API_KEY or run the command in a terminal." "falta la llave: pásala en AI_API_KEY o corre el comando en una terminal.")"
+    read -r -s -p "$(t "Paste your $label key (it is not shown): " "Pega tu llave de $label (no se muestra): ")" key; echo
   fi
   key=$(printf '%s' "$key" | tr -d '[:space:]')
-  [ -n "$key" ] || die "la llave está vacía."
+  [ -n "$key" ] || die "$(t "the key is empty." "la llave está vacía.")"
 fi
 
 # Onboarding writes OpenClaw's state, which belongs to a single gateway at a time.
-info "Deteniendo OpenClaw un momento"
+info "$(t "Stopping OpenClaw for a moment" "Deteniendo OpenClaw un momento")"
 docker compose stop openclaw-gateway >/dev/null 2>&1
 trap 'docker compose up -d >/dev/null 2>&1 || true' EXIT
 
 run_cli() { docker compose run --rm --no-deps "$@"; }
 if [ -n "$var" ]; then
-  info "Guardando la llave de $label"
+  info "$(t "Saving the $label key" "Guardando la llave de $label")"
   export "$var=$key"
   if ! out=$(run_cli -T -e "$var" --entrypoint node openclaw-gateway dist/index.js onboard       --non-interactive --accept-risk --mode local       --auth-choice "$auth" --secret-input-mode plaintext       --gateway-auth token --gateway-token-ref-env OPENCLAW_GATEWAY_TOKEN       --gateway-bind lan --gateway-port 18789       --skip-channels --skip-skills --skip-search --skip-hooks --skip-health --skip-ui       --no-install-daemon 2>&1); then
     printf '%s
 ' "$out" | tail -15 >&2
-    die "OpenClaw no aceptó la configuración; revisa la llave e intenta de nuevo."
+    die "$(t "OpenClaw did not accept the configuration; check the key and try again." "OpenClaw no aceptó la configuración; revisa la llave e intenta de nuevo.")"
   fi
   unset "$var" key
 else
-  [ -t 0 ] || die "el asistente de OpenClaw necesita una terminal interactiva."
+  [ -t 0 ] || die "$(t "OpenClaw's wizard needs an interactive terminal." "el asistente de OpenClaw necesita una terminal interactiva.")"
   run_cli --entrypoint node openclaw-gateway dist/index.js configure --section model
 fi
 
 trap - EXIT
-info "Iniciando OpenClaw (tarda alrededor de un minuto)"
+info "$(t "Starting OpenClaw (takes about a minute)" "Iniciando OpenClaw (tarda alrededor de un minuto)")"
 docker compose up -d >/dev/null 2>&1
 cid=$(docker compose ps -q openclaw-gateway)
 for _ in $(seq 1 60); do
@@ -77,4 +89,4 @@ for _ in $(seq 1 60); do
   sleep 3
 done
 model=$(docker compose exec -T openclaw-gateway node -e   'try{const c=require("/home/node/.openclaw/openclaw.json");console.log(((c.agents||{}).defaults||{}).model?.primary||"")}catch{}' 2>/dev/null || true)
-info "Listo.${model:+ Modelo predeterminado: $model.} Puedes cambiarlo desde el panel o con: openclaw models set <modelo>"
+info "$(t "Done.${model:+ Default model: $model.} You can change it from the panel or with: openclaw models set <model>" "Listo.${model:+ Modelo predeterminado: $model.} Puedes cambiarlo desde el panel o con: openclaw models set <modelo>")"

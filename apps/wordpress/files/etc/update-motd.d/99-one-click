@@ -1,6 +1,7 @@
 #!/bin/sh
 # Configured as part of the Truobox 1-Click build.
 domain=$(grep '^DOMAIN=' /opt/wordpress/.env 2>/dev/null | cut -d= -f2-)
+if [ "$(cat /etc/truobox/lang 2>/dev/null)" = "es" ]; then
 cat <<EOM
 
   WordPress está listo en: https://${domain:-<preparando...>}
@@ -22,7 +23,33 @@ cat <<EOM
     Actualizar:  WordPress, temas y plugins desde el escritorio (wp-admin);
                  PHP, servidor web y base de datos: docker compose pull && docker compose up -d
 
-  Guía: https://github.com/truobox/vps-apps/tree/main/apps/wordpress
+  Guía: https://github.com/truobox/vps-apps/blob/main/apps/wordpress/README.es.md
 
   Para borrar este mensaje: rm -f $(readlink -f "$0")
 EOM
+else
+cat <<EOM
+
+  WordPress is ready at: https://${domain:-<preparing...>}
+
+  Getting started
+    1. Open the address and complete the setup wizard: language, site title
+       and admin user.
+    2. Your own domain? Create an A record to this server and run:
+         truobox-domain www.yourdomain.com
+       WordPress moves to the new address with nothing else to change.
+    3. Keep a copy of /opt/wordpress/.env: it has the database passwords.
+
+  Manage (first: cd /opt/wordpress)
+    Files:      html/  (themes, plugins and uploads in wp-content), .env, Caddyfile
+    Logs:       docker compose logs -f wordpress
+    WP-CLI:     docker compose run --rm cli wp plugin list
+    DB backup:  docker compose exec -T db sh -c 'mariadb-dump -uwordpress -p"\$MARIADB_PASSWORD" wordpress' > backup.sql
+    Update:     WordPress, themes and plugins from the dashboard (wp-admin);
+                PHP, web server and database: docker compose pull && docker compose up -d
+
+  Guide: https://github.com/truobox/vps-apps/tree/main/apps/wordpress
+
+  To remove this message: rm -f $(readlink -f "$0")
+EOM
+fi

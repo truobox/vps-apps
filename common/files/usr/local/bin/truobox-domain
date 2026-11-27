@@ -5,21 +5,22 @@ set -euo pipefail
 # shellcheck source=/dev/null
 . /usr/local/lib/truobox/lib.sh
 # shellcheck source=/dev/null
-. "$TRUOBOX_STATE/app.env" 2>/dev/null || die "este servidor no tiene una app de Truobox instalada."
+. "$TRUOBOX_STATE/app.env" 2>/dev/null || die "$(t "this server has no Truobox app installed." "este servidor no tiene una app de Truobox instalada.")"
 
-[ "$(id -u)" -eq 0 ] || die "corre el comando como root."
-[ -n "$CADDY_UPSTREAM" ] || die "$APP_NAME administra su propio dominio desde su panel web."
+[ "$(id -u)" -eq 0 ] || die "$(t "run this command as root." "corre el comando como root.")"
+[ -n "$CADDY_UPSTREAM" ] || die "$(t "$APP_NAME manages its own domain from its web panel." "$APP_NAME administra su propio dominio desde su panel web.")"
 domain="${1:-}"; domain="${domain#http://}"; domain="${domain#https://}"; domain="${domain%%/*}"
-[ -n "$domain" ] || die "uso: truobox-domain app.tudominio.com"
+[ -n "$domain" ] || die "$(t "usage: truobox-domain app.yourdomain.com" "uso: truobox-domain app.tudominio.com")"
 
 ip=$(public_ip)
 resolved=$(getent ahostsv4 "$domain" | awk 'NR==1 {print $1}' || true)
 if [ "$resolved" != "$ip" ]; then
-  warn "$domain apunta a ${resolved:-nada} y este servidor es $ip. Crea el registro A y espera a que propague, o el certificado fallará."
+  warn "$(t "$domain points to ${resolved:-nothing} and this server is $ip. Create the A record and wait for it to propagate, or the certificate will fail." \
+    "$domain apunta a ${resolved:-nada} y este servidor es $ip. Crea el registro A y espera a que propague, o el certificado fallará.")"
 fi
 
 env_put "$APP_DIR/.env" DOMAIN "$domain"
 write_caddyfile "$APP_DIR/Caddyfile" "$domain" "$CADDY_UPSTREAM"
 cd "$APP_DIR"
 docker compose up -d --force-recreate
-info "$APP_NAME ahora responde en https://$domain (el certificado tarda unos segundos)."
+info "$(t "$APP_NAME now answers at https://$domain (the certificate takes a few seconds)." "$APP_NAME ahora responde en https://$domain (el certificado tarda unos segundos).")"

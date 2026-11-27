@@ -4,8 +4,11 @@ admin=/root/coolify-admin.txt
 url=$(grep '^COOLIFY_URL=' "$admin" 2>/dev/null | cut -d= -f2-)
 email=$(grep '^COOLIFY_ADMIN_EMAIL=' "$admin" 2>/dev/null | cut -d= -f2-)
 [ -n "$url" ] || url="http://$(hostname -I 2>/dev/null | awk '{print $1}'):8000"
+running=""
+docker inspect -f '{{.State.Running}}' coolify 2>/dev/null | grep -q true && running=1
 
-if docker inspect -f '{{.State.Running}}' coolify 2>/dev/null | grep -q true; then
+if [ "$(cat /etc/truobox/lang 2>/dev/null)" = "es" ]; then
+if [ -n "$running" ]; then
   status="Coolify está listo en: $url"
 else
   status="Coolify no está corriendo todavía. Si el servidor acaba de crearse, espera
@@ -43,7 +46,51 @@ cat <<EOM
     SSH:         si Coolify marca este servidor como no disponible, corre
                  truobox-coolify repair-ssh
 
-  Guía: https://github.com/truobox/vps-apps/tree/main/apps/coolify
+  Guía: https://github.com/truobox/vps-apps/blob/main/apps/coolify/README.es.md
 
   Para borrar este mensaje: rm -f $(readlink -f "$0")
 EOM
+else
+if [ -n "$running" ]; then
+  status="Coolify is ready at: $url"
+else
+  status="Coolify is not running yet. If the server was just created, wait a few
+  minutes; otherwise, install it again with: truobox-coolify install"
+fi
+
+cat <<EOM
+
+  $status
+
+  Getting started
+EOM
+if [ -n "$email" ]; then
+cat <<EOM
+    1. Log in with the administrator account created for this server:
+         Email:     $email
+         Password:  see it with  cat $admin
+       Change the email and password in your Coolify profile after you log in.
+EOM
+else
+cat <<EOM
+    1. Open the address above and log in with your Coolify account.
+EOM
+fi
+cat <<EOM
+    2. Your own domain? Create an A record to this server and set it in
+       Coolify, Settings > Instance's Domain (HTTPS turns on by itself).
+    3. Keep a copy of /data/coolify/source/.env off the server: without
+       APP_KEY the secrets Coolify saved cannot be read.
+
+  Manage
+    Files:    /data/coolify  (source/.env, applications, databases, backups)
+    Logs:     docker logs -f coolify
+    Update:   from the panel (Settings > Update) or with  truobox-coolify update
+    SSH:      if Coolify marks this server as not reachable, run
+              truobox-coolify repair-ssh
+
+  Guide: https://github.com/truobox/vps-apps/tree/main/apps/coolify
+
+  To remove this message: rm -f $(readlink -f "$0")
+EOM
+fi

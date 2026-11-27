@@ -22,38 +22,38 @@ mkdir -p "$TRUOBOX_STATE"
 public_ip > "$TRUOBOX_STATE/public_ip" || true
 
 if [ "$(env_get "$ENV_FILE" INSTALL_STATUS)" = "ready" ]; then
-  info "CyberPanel ya está instalado en este servidor."
+  info "$(t "CyberPanel is already installed on this server." "CyberPanel ya está instalado en este servidor.")"
   save_app_state
   exit 0
 fi
 
 fail() { env_put "$ENV_FILE" INSTALL_STATUS failed; die "$*"; }
 
-[ ! -d /usr/local/CyberCP ] || fail "este servidor ya tiene CyberPanel (o un intento de instalación que quedó a medias). Usa un VPS limpio."
-if ss -Hltn '( sport = :80 or sport = :443 )' 2>/dev/null | grep -q .; then
-  fail "los puertos 80 o 443 ya están en uso. CyberPanel necesita un VPS limpio."
+[ ! -d /usr/local/CyberCP ] || fail "$(t "this server already has CyberPanel (or a half-finished installation attempt). Use a clean VPS." "este servidor ya tiene CyberPanel (o un intento de instalación que quedó a medias). Usa un VPS limpio.")"
+if [ -n "$(ss -Hltn '( sport = :80 or sport = :443 )' 2>/dev/null)" ]; then
+  fail "$(t "ports 80 or 443 are already in use. CyberPanel needs a clean VPS." "los puertos 80 o 443 ya están en uso. CyberPanel necesita un VPS limpio.")"
 fi
 
 env_put "$ENV_FILE" INSTALL_STATUS installing
-info "Instalando CyberPanel con OpenLiteSpeed (tarda entre 10 y 20 minutos; avance en $LOG)"
+info "$(t "Installing CyberPanel with OpenLiteSpeed (takes 10 to 20 minutes; progress in $LOG)" "Instalando CyberPanel con OpenLiteSpeed (tarda entre 10 y 20 minutos; avance en $LOG)")"
 work=$(mktemp -d /root/cyberpanel-install.XXXXXX)
 # The installer reads the password from a root-only file (CP_ADMIN_PASSWORD_FILE), so it never
 # appears on a command line or in its logs.
 (umask 077; printf '%s\n' "$ADMIN_PASSWORD" > "$work/admin-password")
-curl -fsSL --retry 3 "$INSTALLER_URL" -o "$work/install.sh" || { rm -rf "$work"; fail "no pude descargar el instalador de CyberPanel ($INSTALLER_URL)."; }
+curl -fsSL --retry 3 "$INSTALLER_URL" -o "$work/install.sh" || { rm -rf "$work"; fail "$(t "could not download the CyberPanel installer ($INSTALLER_URL)." "no pude descargar el instalador de CyberPanel ($INSTALLER_URL).")"; }
 
 # -v ols: OpenLiteSpeed (free edition); -a: Memcached and Redis with their PHP extensions.
 if (cd "$work" && HOME=/root CP_ADMIN_PASSWORD_FILE="$work/admin-password" sh ./install.sh -v ols -a </dev/null) 2>&1 | tee -a "$LOG"; then
   rm -rf "$work"
 else
   rm -rf "$work"
-  fail "el instalador de CyberPanel terminó con error. Revisa $LOG."
+  fail "$(t "the CyberPanel installer finished with an error. Check $LOG." "el instalador de CyberPanel terminó con error. Revisa $LOG.")"
 fi
 
-[ -x /usr/bin/adminPass ] || fail "el instalador terminó pero no dejó el comando adminPass. Revisa $LOG."
+[ -x /usr/bin/adminPass ] || fail "$(t "the installer finished but did not leave the adminPass command. Check $LOG." "el instalador terminó pero no dejó el comando adminPass. Revisa $LOG.")"
 # Belt and braces: the admin must have this server's password, never an installer default.
 if [ "$(head -n 1 /etc/cyberpanel/adminPass 2>/dev/null)" != "$ADMIN_PASSWORD" ]; then
-  bash /usr/bin/adminPass "$ADMIN_PASSWORD" >/dev/null || fail "no pude asignar la contraseña de administrador. Revisa $LOG."
+  bash /usr/bin/adminPass "$ADMIN_PASSWORD" >/dev/null || fail "$(t "could not set the administrator password. Check $LOG." "no pude asignar la contraseña de administrador. Revisa $LOG.")"
 fi
 chmod 600 /etc/cyberpanel/adminPass
 

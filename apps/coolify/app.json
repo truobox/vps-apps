@@ -9,44 +9,85 @@
   "needsDomain": false,
   "minRamMB": 2048,
   "minDiskGB": 30,
-  "what": "plataforma para desplegar apps, bases de datos y servicios desde Git (alternativa self-hosted a Heroku, Vercel y Netlify)",
+  "what": "a platform to deploy apps, databases and services from Git (a self-hosted alternative to Heroku, Vercel and Netlify)",
   "officialUrl": "https://coolify.io/",
   "docsUrl": "https://coolify.io/docs/",
   "installs": [
-    "Docker y Docker Compose (si no están)",
-    "Coolify con su instalador oficial, con secretos y llave SSH propios de tu servidor",
-    "Una cuenta de administrador ya creada, para que nadie tome la página de registro antes que tú",
-    "El acceso SSH de Coolify a este mismo servidor, listo para desplegar aquí"
+    "Docker and Docker Compose (if missing)",
+    "Coolify with its official installer, with secrets and an SSH key unique to your server",
+    "An administrator account already created, so nobody can take the registration page before you",
+    "Coolify's SSH access to this same server, ready to deploy here"
   ],
-  "access": "http://IP-del-VPS:8000 (usuario y contraseña en /root/coolify-admin.txt; después le asignas un dominio con HTTPS desde Settings)",
-  "ports": "80 y 443 (TCP, y UDP para HTTP/3), 8000, 6001 y 6002",
-  "updates": "Desde el panel de Coolify (Settings > Update) o con `truobox-coolify update`.",
+  "access": "http://VPS-IP:8000 (username and password in /root/coolify-admin.txt; then assign it a domain with HTTPS from Settings)",
+  "ports": "80, 443 (TCP, UDP), 8000, 6001, 6002",
+  "updates": "From the Coolify panel (Settings > Update) or with `truobox-coolify update`.",
   "faq": [
     [
-      "¿Coolify o EasyPanel?",
-      "Los dos despliegan apps en Docker con interfaz web. Coolify es open source completo y tiene más integraciones con Git; EasyPanel es más simple de entrar."
+      "Coolify or EasyPanel?",
+      "Both deploy apps on Docker with a web interface. Coolify is fully open source and has more Git integrations; EasyPanel is simpler to get started with."
     ],
     [
-      "¿Necesito un VPS limpio?",
-      "Sí: Coolify usa los puertos 80 y 443 para su proxy. Instálalo en un VPS sin otro servidor web."
+      "Do I need a clean VPS?",
+      "Yes: Coolify uses ports 80 and 443 for its proxy. Install it on a VPS with no other web server."
     ],
     [
-      "¿Dónde están el usuario y la contraseña?",
-      "En `/root/coolify-admin.txt`. La cuenta se crea al instalar, así la página de registro nunca queda abierta. Cambia el correo y la contraseña en tu perfil al entrar."
+      "Where are the username and password?",
+      "In `/root/coolify-admin.txt`. The account is created during installation, so the registration page is never left open. Change the email and password in your profile after you log in."
     ],
     [
-      "Coolify dice que este servidor no está disponible",
-      "Corre `truobox-coolify repair-ssh`: vuelve a autorizar la llave con la que Coolify entra como root, usa el puerto SSH real del servidor y prueba la conexión."
+      "Coolify says this server is not reachable",
+      "Run `truobox-coolify repair-ssh`: it re-authorizes the key Coolify uses to log in as root, uses the server's real SSH port and tests the connection."
     ],
     [
-      "¿Qué es el ajuste del instalador?",
-      "Desde Coolify 4.6.0 el instalador oficial puede elegir una versión de imagen auxiliar que no existe. El script la fija en `latest`; si el instalador ya viene corregido, el ajuste no hace nada."
+      "What is the installer fix?",
+      "Since Coolify 4.6.0 the official installer can pick a helper image version that does not exist. The script pins it to `latest`; if the installer is already fixed upstream, the change does nothing."
     ]
   ],
   "keywords": [
-    "instalar Coolify en VPS",
+    "install Coolify on VPS",
     "Coolify self hosted",
-    "alternativa a Vercel self hosted",
+    "Coolify docker",
+    "self-hosted Vercel alternative",
+    "self-hosted Heroku alternative",
     "Coolify Ubuntu"
-  ]
+  ],
+  "es": {
+    "what": "plataforma para desplegar apps, bases de datos y servicios desde Git (alternativa self-hosted a Heroku, Vercel y Netlify)",
+    "installs": [
+      "Docker y Docker Compose (si no están)",
+      "Coolify con su instalador oficial, con secretos y llave SSH propios de tu servidor",
+      "Una cuenta de administrador ya creada, para que nadie tome la página de registro antes que tú",
+      "El acceso SSH de Coolify a este mismo servidor, listo para desplegar aquí"
+    ],
+    "updates": "Desde el panel de Coolify (Settings > Update) o con `truobox-coolify update`.",
+    "access": "http://IP-del-VPS:8000 (usuario y contraseña en /root/coolify-admin.txt; después le asignas un dominio con HTTPS desde Settings)",
+    "faq": [
+      [
+        "¿Coolify o EasyPanel?",
+        "Los dos despliegan apps en Docker con interfaz web. Coolify es open source completo y tiene más integraciones con Git; EasyPanel es más simple de entrar."
+      ],
+      [
+        "¿Necesito un VPS limpio?",
+        "Sí: Coolify usa los puertos 80 y 443 para su proxy. Instálalo en un VPS sin otro servidor web."
+      ],
+      [
+        "¿Dónde están el usuario y la contraseña?",
+        "En `/root/coolify-admin.txt`. La cuenta se crea al instalar, así la página de registro nunca queda abierta. Cambia el correo y la contraseña en tu perfil al entrar."
+      ],
+      [
+        "Coolify dice que este servidor no está disponible",
+        "Corre `truobox-coolify repair-ssh`: vuelve a autorizar la llave con la que Coolify entra como root, usa el puerto SSH real del servidor y prueba la conexión."
+      ],
+      [
+        "¿Qué es el ajuste del instalador?",
+        "Desde Coolify 4.6.0 el instalador oficial puede elegir una versión de imagen auxiliar que no existe. El script la fija en `latest`; si el instalador ya viene corregido, el ajuste no hace nada."
+      ]
+    ],
+    "keywords": [
+      "instalar Coolify en VPS",
+      "Coolify self hosted",
+      "alternativa a Vercel self hosted",
+      "Coolify Ubuntu"
+    ]
+  }
 }

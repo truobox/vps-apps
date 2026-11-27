@@ -1,24 +1,28 @@
-# Instalar Coolify en un VPS
+**English** · [Español](README.es.md)
 
-**Coolify**: plataforma para desplegar apps, bases de datos y servicios desde Git (alternativa self-hosted a Heroku, Vercel y Netlify). Esta es la receta con la que Truobox arma su VPS de Coolify en un clic, y la misma que puedes correr en cualquier VPS con Ubuntu o Debian.
+# How to install Coolify on a VPS (Docker, HTTPS, one command)
 
-## Opción 1: VPS de Truobox con Coolify en un clic
+**Coolify**: a platform to deploy apps, databases and services from Git (a self-hosted alternative to Heroku, Vercel and Netlify). This is the recipe Truobox uses to build its one-click Coolify VPS, and the same one you can run on any Ubuntu or Debian VPS.
 
-Al crear tu VPS en [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=coolify) eliges **Coolify** y el servidor arranca con la app instalada, sus claves propias y el certificado HTTPS. Al entrar por SSH ves cómo acceder.
+## Option 1: Truobox VPS with Coolify in one click
 
-## Opción 2: en tu propio VPS, con un comando
+When you create your VPS at [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=coolify) you pick **Coolify** and the server boots with the app installed, its own passwords and an HTTPS certificate. Log in over SSH to see how to access it.
 
-Requisitos:
+## Option 2: on your own VPS, with one command
 
-- Ubuntu 24.04 (o Debian 12 / Ubuntu 22.04 en adelante), con acceso root.
-- Al menos **2 GB de RAM** y **30 GB** libres en disco.
-- Puertos 80 y 443 (TCP, y UDP para HTTP/3), 8000, 6001 y 6002 abiertos.
+Requirements:
+
+- Ubuntu 24.04 (or Debian 12 / Ubuntu 22.04 and later), with root access.
+- At least **2 GB of RAM** and **30 GB** of free disk.
+- Ports 80, 443 (TCP, UDP), 8000, 6001, 6002 open.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh | sudo bash -s -- coolify
 ```
 
-Si prefieres revisar el script antes de correrlo (es buena práctica):
+Server messages are in English. For Spanish, add `TRUOBOX_LANG=es` after `sudo`.
+
+If you'd rather review the script before running it (good practice):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh -o install.sh
@@ -26,56 +30,56 @@ less install.sh
 sudo bash install.sh coolify
 ```
 
-## Qué instala
+## What it installs
 
-- Docker y Docker Compose (si no están)
-- Coolify con su instalador oficial, con secretos y llave SSH propios de tu servidor
-- Una cuenta de administrador ya creada, para que nadie tome la página de registro antes que tú
-- El acceso SSH de Coolify a este mismo servidor, listo para desplegar aquí
+- Docker and Docker Compose (if missing)
+- Coolify with its official installer, with secrets and an SSH key unique to your server
+- An administrator account already created, so nobody can take the registration page before you
+- Coolify's SSH access to this same server, ready to deploy here
 
-Las contraseñas y claves se generan **en cada servidor** la primera vez que arranca; ninguna viene en la imagen ni de ejemplo. Correr el instalador de nuevo no las cambia.
+Passwords and keys are generated **on each server** the first time it boots; none ship in the image or as examples. Running the installer again does not change them.
 
-## Acceso
+## Access
 
-http://IP-del-VPS:8000 (usuario y contraseña en /root/coolify-admin.txt; después le asignas un dominio con HTTPS desde Settings)
+http://VPS-IP:8000 (username and password in /root/coolify-admin.txt; then assign it a domain with HTTPS from Settings)
 
-Los datos de acceso también aparecen al conectarte por SSH.
+The access details are also shown when you log in over SSH.
 
-## Actualizar
+## Update
 
 ```
-Desde el panel de Coolify (Settings > Update) o con `truobox-coolify update`.
+From the Coolify panel (Settings > Update) or with `truobox-coolify update`.
 ```
 
-## Preguntas frecuentes
+## Frequently asked questions
 
-**¿Coolify o EasyPanel?**
-Los dos despliegan apps en Docker con interfaz web. Coolify es open source completo y tiene más integraciones con Git; EasyPanel es más simple de entrar.
+**Coolify or EasyPanel?**
+Both deploy apps on Docker with a web interface. Coolify is fully open source and has more Git integrations; EasyPanel is simpler to get started with.
 
-**¿Necesito un VPS limpio?**
-Sí: Coolify usa los puertos 80 y 443 para su proxy. Instálalo en un VPS sin otro servidor web.
+**Do I need a clean VPS?**
+Yes: Coolify uses ports 80 and 443 for its proxy. Install it on a VPS with no other web server.
 
-**¿Dónde están el usuario y la contraseña?**
-En `/root/coolify-admin.txt`. La cuenta se crea al instalar, así la página de registro nunca queda abierta. Cambia el correo y la contraseña en tu perfil al entrar.
+**Where are the username and password?**
+In `/root/coolify-admin.txt`. The account is created during installation, so the registration page is never left open. Change the email and password in your profile after you log in.
 
-**Coolify dice que este servidor no está disponible**
-Corre `truobox-coolify repair-ssh`: vuelve a autorizar la llave con la que Coolify entra como root, usa el puerto SSH real del servidor y prueba la conexión.
+**Coolify says this server is not reachable**
+Run `truobox-coolify repair-ssh`: it re-authorizes the key Coolify uses to log in as root, uses the server's real SSH port and tests the connection.
 
-**¿Qué es el ajuste del instalador?**
-Desde Coolify 4.6.0 el instalador oficial puede elegir una versión de imagen auxiliar que no existe. El script la fija en `latest`; si el instalador ya viene corregido, el ajuste no hace nada.
+**What is the installer fix?**
+Since Coolify 4.6.0 the official installer can pick a helper image version that does not exist. The script pins it to `latest`; if the installer is already fixed upstream, the change does nothing.
 
-## Cómo está hecha
+## How it's built
 
-| Carpeta | Qué hace |
+| Folder | What it does |
 |---|---|
-| [`scripts/`](scripts/) | Se corre al armar la imagen: instala Coolify y descarga lo necesario. Sin claves. |
-| [`files/`](files/) | Archivos que se copian al servidor tal cual (configuración, mensaje de bienvenida). |
-| [`files/var/lib/cloud/scripts/per-instance/001_onboot`](files/var/lib/cloud/scripts/per-instance/001_onboot) | Primer arranque de cada servidor: genera sus claves y deja la app funcionando. |
+| [`scripts/`](scripts/) | Runs while the image is built: installs Coolify and downloads what it needs. No secrets. |
+| [`files/`](files/) | Files copied to the server as is (configuration, welcome message). |
+| [`files/var/lib/cloud/scripts/per-instance/001_onboot`](files/var/lib/cloud/scripts/per-instance/001_onboot) | First boot of each server: generates its own keys and leaves the app running. |
 
 ---
 
-Documentación oficial de Coolify: https://coolify.io/docs/
+Official Coolify documentation: https://coolify.io/docs/
 
-Otras apps: [n8n](../n8n/) · [WordPress](../wordpress/) · [Supabase](../supabase/) · [Portainer](../portainer/) · [OpenClaw](../openclaw/) · [EasyPanel](../easypanel/) · [CyberPanel](../cyberpanel/) · [Servidor de Minecraft](../minecraft/)
+Other apps: [n8n](../n8n/) · [WordPress](../wordpress/) · [Supabase](../supabase/) · [Portainer](../portainer/) · [OpenClaw](../openclaw/) · [EasyPanel](../easypanel/) · [CyberPanel](../cyberpanel/) · [Minecraft Server](../minecraft/)
 
-<sub>instalar Coolify en VPS · Coolify self hosted · alternativa a Vercel self hosted · Coolify Ubuntu</sub>
+<sub>install Coolify on VPS · Coolify self hosted · Coolify docker · self-hosted Vercel alternative · self-hosted Heroku alternative · Coolify Ubuntu</sub>

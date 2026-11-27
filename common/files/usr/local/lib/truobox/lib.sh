@@ -12,6 +12,14 @@ die()  { printf '%sError:%s %s\n' "$RED" "$RESET" "$*" >&2; exit 1; }
 TRUOBOX_MODE="${TRUOBOX_MODE:-image}"
 TRUOBOX_STATE=/var/lib/truobox
 
+# Language of what the customer reads (messages, MOTD): "en" (default) or "es".
+# Chosen at build time (packer -var lang=es) or by install.sh (TRUOBOX_LANG=es), saved in /etc/truobox/lang.
+TRUOBOX_LANG="${TRUOBOX_LANG:-$(cat /etc/truobox/lang 2>/dev/null || true)}"
+[ "$TRUOBOX_LANG" = "es" ] || TRUOBOX_LANG=en
+# t "English text" "Texto en español": prints the one for this server's language.
+t() { if [ "$TRUOBOX_LANG" = "es" ]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
+save_lang() { mkdir -p /etc/truobox && echo "$TRUOBOX_LANG" > /etc/truobox/lang; }
+
 random_secret() { openssl rand -hex "${1:-24}"; }
 
 public_ip() {
@@ -76,8 +84,8 @@ EOF
 
 # Image only: lets root log in again once first boot finished (see common/scripts/018-force-ssh-logout.sh).
 release_ssh() {
-  if grep -q "Truobox: preparing" /etc/ssh/sshd_config 2>/dev/null; then
-    sed -i -e '/^Match User root$/,+1d' /etc/ssh/sshd_config
+  if grep -q "^# truobox-first-boot-lock" /etc/ssh/sshd_config 2>/dev/null; then
+    sed -i -e '/^# truobox-first-boot-lock/,+2d' /etc/ssh/sshd_config
     systemctl restart ssh 2>/dev/null || systemctl restart sshd 2>/dev/null || true
   fi
 }

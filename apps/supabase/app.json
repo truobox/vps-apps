@@ -9,52 +9,99 @@
   "needsDomain": true,
   "minRamMB": 4096,
   "minDiskGB": 30,
-  "what": "backend completo sobre PostgreSQL: base de datos, autenticación, almacenamiento, API y tiempo real (alternativa open source a Firebase)",
+  "what": "a complete backend on PostgreSQL: database, authentication, storage, APIs and realtime (an open source alternative to Firebase)",
   "officialUrl": "https://supabase.com/",
   "docsUrl": "https://supabase.com/docs/guides/self-hosting/docker",
   "installs": [
-    "Docker y Docker Compose (si no están)",
-    "Supabase self-hosted 0.8.5, la versión oficial para Docker publicada por Supabase",
-    "Claves propias de cada servidor (JWT, ANON_KEY, SERVICE_ROLE_KEY, llaves publicable y secreta, y contraseñas) generadas en el primer arranque con los scripts oficiales",
-    "Caddy como proxy con certificado HTTPS automático; la API y Postgres quedan solo en 127.0.0.1"
+    "Docker and Docker Compose (if missing)",
+    "Self-hosted Supabase 0.8.5, the official Docker release published by Supabase",
+    "Keys unique to each server (JWT, ANON_KEY, SERVICE_ROLE_KEY, publishable and secret keys, and passwords) generated on first boot with the official scripts",
+    "Caddy as a reverse proxy with automatic HTTPS; the API and Postgres stay on 127.0.0.1 only"
   ],
-  "access": "https://tu-dominio (panel Studio y API en la misma dirección; usuario y contraseña en /opt/supabase/.env)",
-  "ports": "80 y 443",
+  "access": "https://your-domain (Studio dashboard and API at the same address; username and password in /opt/supabase/.env)",
+  "ports": "80, 443",
   "updates": "cd /opt/supabase && sh update.sh && docker compose pull && docker compose up -d",
   "faq": [
     [
-      "¿Las claves son seguras?",
-      "Sí. Nunca se usan las claves de ejemplo: cada servidor genera en su primer arranque su JWT_SECRET, ANON_KEY, SERVICE_ROLE_KEY, llaves publicable y secreta y contraseñas con los scripts oficiales de Supabase. Si alguna quedara con el valor de ejemplo, Supabase no se inicia."
+      "Are the keys secure?",
+      "Yes. The example keys are never used: on first boot each server generates its own JWT_SECRET, ANON_KEY, SERVICE_ROLE_KEY, publishable and secret keys and passwords with Supabase's official scripts. If any of them still had the example value, Supabase would not start."
     ],
     [
-      "¿Dónde están las llaves para mi app?",
-      "En `/opt/supabase/.env`. En el frontend usa `ANON_KEY` o `SUPABASE_PUBLISHABLE_KEY`. `SERVICE_ROLE_KEY` y `SUPABASE_SECRET_KEY` saltan la seguridad de filas (RLS): úsalas solo en tu servidor y nunca en el frontend ni en una app móvil."
+      "Where are the keys for my app?",
+      "In `/opt/supabase/.env`. In the frontend use `ANON_KEY` or `SUPABASE_PUBLISHABLE_KEY`. `SERVICE_ROLE_KEY` and `SUPABASE_SECRET_KEY` bypass row level security (RLS): use them only on your server, never in the frontend or a mobile app."
     ],
     [
-      "¿Cómo entro al panel Studio?",
-      "Abre `https://tu-dominio` y usa `DASHBOARD_USERNAME` y `DASHBOARD_PASSWORD` de `/opt/supabase/.env`."
+      "How do I log in to Supabase Studio?",
+      "Open `https://your-domain` and use `DASHBOARD_USERNAME` and `DASHBOARD_PASSWORD` from `/opt/supabase/.env`."
     ],
     [
-      "¿Cómo uso mi propio dominio?",
-      "Crea un registro A hacia el servidor y corre `truobox-domain supabase.tudominio.com`. Cambia el certificado y las URLs de Supabase, que se reinicia durante un minuto. Si `SITE_URL` apunta a tu frontend, ese valor no se toca."
+      "How do I use my own domain?",
+      "Create an A record to the server and run `truobox-domain supabase.yourdomain.com`. It updates the certificate and Supabase's URLs, and Supabase restarts for about a minute. If `SITE_URL` points to your frontend, that value is left alone."
     ],
     [
-      "¿Cómo me conecto a Postgres?",
-      "Por el pooler en los puertos 5432 (sesión) y 6543 (transacción), con el usuario `postgres.<POOLER_TENANT_ID>` y `POSTGRES_PASSWORD` de `/opt/supabase/.env`. Solo escuchan en 127.0.0.1: desde tu PC usa un túnel SSH (`ssh -L 5432:127.0.0.1:5432 root@tu-servidor`). Para abrirlo a internet pon `POOLER_BIND_ADDRESS=0.0.0.0` en el `.env` y corre `docker compose up -d`; Docker publica el puerto aunque el firewall lo bloquee."
+      "How do I connect to Postgres?",
+      "Through the pooler on ports 5432 (session) and 6543 (transaction), with the user `postgres.<POOLER_TENANT_ID>` and `POSTGRES_PASSWORD` from `/opt/supabase/.env`. They listen only on 127.0.0.1: from your computer use an SSH tunnel (`ssh -L 5432:127.0.0.1:5432 root@your-server`). To open it to the internet set `POOLER_BIND_ADDRESS=0.0.0.0` in `.env` and run `docker compose up -d`; Docker publishes the port even if the firewall blocks it."
     ],
     [
-      "¿Por qué 4 GB de RAM?",
-      "Supabase levanta más de diez contenedores (Postgres, Auth, Storage, Realtime, Studio y otros). Con menos memoria arranca, pero se vuelve inestable."
+      "Why 4 GB of RAM?",
+      "Supabase runs more than ten containers (Postgres, Auth, Storage, Realtime, Studio and others). With less memory it starts, but it becomes unstable."
     ],
     [
-      "¿Cómo actualizo?",
-      "Con el actualizador oficial de Supabase: `cd /opt/supabase && sh update.sh`, que conserva tu `.env` y `docker-compose.override.yml`; después `docker compose pull && docker compose up -d`. Haz un respaldo de la base antes."
+      "How do I update?",
+      "With Supabase's official updater: `cd /opt/supabase && sh update.sh`, which keeps your `.env` and `docker-compose.override.yml`; then `docker compose pull && docker compose up -d`. Back up the database first."
     ]
   ],
   "keywords": [
-    "instalar Supabase en VPS",
+    "install Supabase on VPS",
     "Supabase self hosted",
-    "Supabase docker",
-    "alternativa a Firebase self hosted"
-  ]
+    "Supabase docker compose",
+    "self-hosted Firebase alternative",
+    "Supabase with HTTPS"
+  ],
+  "es": {
+    "what": "backend completo sobre PostgreSQL: base de datos, autenticación, almacenamiento, API y tiempo real (alternativa open source a Firebase)",
+    "installs": [
+      "Docker y Docker Compose (si no están)",
+      "Supabase self-hosted 0.8.5, la versión oficial para Docker publicada por Supabase",
+      "Claves propias de cada servidor (JWT, ANON_KEY, SERVICE_ROLE_KEY, llaves publicable y secreta, y contraseñas) generadas en el primer arranque con los scripts oficiales",
+      "Caddy como proxy con certificado HTTPS automático; la API y Postgres quedan solo en 127.0.0.1"
+    ],
+    "access": "https://tu-dominio (panel Studio y API en la misma dirección; usuario y contraseña en /opt/supabase/.env)",
+    "faq": [
+      [
+        "¿Las claves son seguras?",
+        "Sí. Nunca se usan las claves de ejemplo: cada servidor genera en su primer arranque su JWT_SECRET, ANON_KEY, SERVICE_ROLE_KEY, llaves publicable y secreta y contraseñas con los scripts oficiales de Supabase. Si alguna quedara con el valor de ejemplo, Supabase no se inicia."
+      ],
+      [
+        "¿Dónde están las llaves para mi app?",
+        "En `/opt/supabase/.env`. En el frontend usa `ANON_KEY` o `SUPABASE_PUBLISHABLE_KEY`. `SERVICE_ROLE_KEY` y `SUPABASE_SECRET_KEY` saltan la seguridad de filas (RLS): úsalas solo en tu servidor y nunca en el frontend ni en una app móvil."
+      ],
+      [
+        "¿Cómo entro al panel Studio?",
+        "Abre `https://tu-dominio` y usa `DASHBOARD_USERNAME` y `DASHBOARD_PASSWORD` de `/opt/supabase/.env`."
+      ],
+      [
+        "¿Cómo uso mi propio dominio?",
+        "Crea un registro A hacia el servidor y corre `truobox-domain supabase.tudominio.com`. Cambia el certificado y las URLs de Supabase, que se reinicia durante un minuto. Si `SITE_URL` apunta a tu frontend, ese valor no se toca."
+      ],
+      [
+        "¿Cómo me conecto a Postgres?",
+        "Por el pooler en los puertos 5432 (sesión) y 6543 (transacción), con el usuario `postgres.<POOLER_TENANT_ID>` y `POSTGRES_PASSWORD` de `/opt/supabase/.env`. Solo escuchan en 127.0.0.1: desde tu PC usa un túnel SSH (`ssh -L 5432:127.0.0.1:5432 root@tu-servidor`). Para abrirlo a internet pon `POOLER_BIND_ADDRESS=0.0.0.0` en el `.env` y corre `docker compose up -d`; Docker publica el puerto aunque el firewall lo bloquee."
+      ],
+      [
+        "¿Por qué 4 GB de RAM?",
+        "Supabase levanta más de diez contenedores (Postgres, Auth, Storage, Realtime, Studio y otros). Con menos memoria arranca, pero se vuelve inestable."
+      ],
+      [
+        "¿Cómo actualizo?",
+        "Con el actualizador oficial de Supabase: `cd /opt/supabase && sh update.sh`, que conserva tu `.env` y `docker-compose.override.yml`; después `docker compose pull && docker compose up -d`. Haz un respaldo de la base antes."
+      ]
+    ],
+    "keywords": [
+      "instalar Supabase en VPS",
+      "Supabase self hosted",
+      "Supabase docker",
+      "alternativa a Firebase self hosted"
+    ]
+  }
 }

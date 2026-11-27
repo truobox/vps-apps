@@ -1,5 +1,5 @@
-name: Una app no se instala o no funciona
-description: Reporta un problema con una receta
+name: An app doesn't install or doesn't work / Una app no se instala o no funciona
+description: Report a problem with a recipe / Reporta un problema con una receta
 labels: [bug]
 body:
   - type: input
@@ -12,25 +12,25 @@ body:
   - type: dropdown
     id: mode
     attributes:
-      label: Cómo la instalaste
+      label: How did you install it? / ¿Cómo la instalaste?
       options:
-        - install.sh en mi VPS
-        - VPS de Truobox con la app en un clic
-        - Imagen propia con Packer
+        - install.sh on my VPS / en mi VPS
+        - Truobox VPS with the one-click app / VPS de Truobox con la app en un clic
+        - My own image with Packer / Imagen propia con Packer
     validations:
       required: true
   - type: input
     id: os
     attributes:
-      label: Sistema operativo
+      label: Operating system / Sistema operativo
       placeholder: Ubuntu 24.04
     validations:
       required: true
   - type: textarea
     id: output
     attributes:
-      label: Qué pasó
-      description: Pega la salida del instalador (sin contraseñas ni claves).
+      label: What happened? / ¿Qué pasó?
+      description: Paste the installer output (without passwords or keys). / Pega la salida del instalador (sin contraseñas ni claves).
       render: text
     validations:
       required: true

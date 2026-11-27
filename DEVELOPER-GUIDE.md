@@ -1,69 +1,82 @@
-# Guía para desarrolladores
+**English** · [Español](DEVELOPER-GUIDE.es.md)
 
-Cómo está armada una app, cómo se agrega una nueva y cómo se construyen las imágenes.
+# Developer guide
 
-## Estructura
+How an app is put together, how to add a new one and how the images are built.
+
+## Layout
 
 ```
-install.sh                    instalador universal: curl … | sudo bash -s -- <app>
-packer/proxmox.pkr.hcl        construye la imagen de una app en Proxmox VE
+install.sh                    universal installer: curl … | sudo bash -s -- <app>
+packer/proxmox.pkr.hcl        builds the image of one app on Proxmox VE
 common/
-  files/                      se copia a / en todas las apps
-    usr/local/lib/truobox/lib.sh   funciones compartidas (secretos, dominio, firewall, .env)
-    usr/local/bin/truobox-domain   cambia el dominio de las apps detrás de Caddy
-    etc/update-motd.d/00-truobox   cabecera del mensaje de bienvenida
-  scripts/                    pasos compartidos (Docker, firewall, limpieza de la imagen)
+  files/                      copied to / for every app
+    usr/local/lib/truobox/lib.sh   shared functions (secrets, domain, firewall, .env, language)
+    usr/local/bin/truobox-domain   changes the domain of the apps behind Caddy
+    etc/update-motd.d/00-truobox   header of the welcome message
+  scripts/                    shared steps (Docker, firewall, image cleanup)
 apps/<app>/
-  app.json                    metadatos: nombre, versión, requisitos, textos de la guía
-  scripts/NNN-*.sh            se corre al armar la imagen (en orden). Sin claves.
-  files/                      se copia a / tal cual
-    var/lib/cloud/scripts/per-instance/001_onboot   primer arranque de cada servidor
-    etc/update-motd.d/99-one-click                  bienvenida con los datos de acceso
-_template/                    punto de partida para una app nueva
-tests/e2e.sh                  prueba de punta a punta del instalador en un contenedor
+  app.json                    metadata: name, version, requirements, guide text (English + "es")
+  scripts/NNN-*.sh            run while the image is built (in order). No secrets.
+  files/                      copied to / as is
+    var/lib/cloud/scripts/per-instance/001_onboot   first boot of each server
+    etc/update-motd.d/99-one-click                  welcome message with the access details
+_template/                    starting point for a new app
+tests/e2e.sh                  end-to-end test of the installer in a container
 ```
 
-## El ciclo de una app
+## Lifecycle of an app
 
-| Momento | Qué corre | Qué hace |
+| When | What runs | What it does |
 |---|---|---|
-| Armar la imagen | `commonScripts` de `app.json`, `014-ufw.sh`, `apps/<app>/scripts/*.sh`, `018-force-ssh-logout.sh`, `020-application-tag.sh`, `900-cleanup.sh` | Instala la app y descarga sus imágenes. **Nunca** genera claves: todo lo que quede aquí lo comparten todos los servidores creados desde la imagen. |
-| Primer arranque | `001_onboot` (cloud-init, una vez por servidor) | Genera contraseñas y claves, define el dominio, levanta la app y libera el acceso SSH. |
-| Instalar en un VPS existente | `install.sh <app>` | Los mismos pasos en el mismo orden, sin el firewall forzado ni el bloqueo de SSH, y corre `001_onboot` al final. |
+| Building the image | `commonScripts` from `app.json`, `014-ufw.sh`, `apps/<app>/scripts/*.sh`, `018-force-ssh-logout.sh`, `020-application-tag.sh`, `900-cleanup.sh` | Installs the app and pulls its images. **Never** generates secrets: anything left here is shared by every server created from the image. |
+| First boot | `001_onboot` (cloud-init, once per server) | Generates passwords and keys, sets the domain, starts the app and releases SSH access. |
+| Installing on an existing VPS | `install.sh <app>` | The same steps in the same order, without the forced firewall or the SSH lock, and runs `001_onboot` at the end. |
 
-Reglas:
+Rules:
 
-- **Volver a correr no rompe nada.** `001_onboot` usa `env_keep` para que las claves se generen una sola vez y `env_put` para lo que sí puede cambiar (el dominio).
-- **Firewall**: abre puertos con `fw_allow`. Nunca `ufw --force enable` dentro de una app: en un VPS existente podría dejar al dueño afuera si usa otro puerto para SSH.
-- **`TRUOBOX_MODE`** vale `image` al armar la imagen e `install` con `install.sh`.
-- **Textos**: código y comentarios en inglés; lo que lee el usuario (bienvenida, mensajes) en español neutro, con "tú".
+- **Running again breaks nothing.** `001_onboot` uses `env_keep` so secrets are generated only once, and `env_put` for what may change (the domain).
+- **Firewall**: open ports with `fw_allow`. Never `ufw --force enable` inside an app: on an existing VPS it could lock the owner out if SSH listens on another port.
+- **`TRUOBOX_MODE`** is `image` while building the image and `install` with `install.sh`.
+- **Text**: code and comments in English. What the customer reads is bilingual (see below).
 
-## Agregar una app
+## Languages
 
-```bash
-make app NAME=miapp
-```
+English is the default; Spanish is the option.
 
-1. Completa `apps/miapp/app.json`. Una clave por línea: `install.sh` lo lee sin `jq`.
-2. Escribe el `docker-compose.yml` (o los scripts de instalación) y ajusta `scripts/010-miapp.sh`.
-3. En `001_onboot` genera las claves de esa app y levántala.
-4. Escribe la bienvenida en `99-one-click`, con el mismo formato que las demás.
-5. `make docs` para generar su guía, `make lint` y `make test-miapp`.
+- **On the server**: the language is saved in `/etc/truobox/lang` (`en` or `es`). Images take it from `packer build -var lang=es`; `install.sh` from `TRUOBOX_LANG=es`, a previous install, or a `LANG=es_*` locale.
+- **Scripts**: every message goes through `t "English" "Español"` from `lib.sh`, e.g. `info "$(t "Starting n8n" "Levantando n8n")"`.
+- **MOTD**: `99-one-click` has one block per language: `if [ "$(cat /etc/truobox/lang 2>/dev/null)" = "es" ]; then … else … fi`.
+- **Guides**: `app.json` holds the English text at the top level and the Spanish one in `"es"` (same keys: `what`, `installs`, `access`, `faq`, `keywords`). `make docs` writes `README.md` and `README.es.md` for each app.
+- Spanish is neutral Latin American Spanish with "tú".
 
-## Probar
+## Adding an app
 
 ```bash
-make lint            # shellcheck de todos los scripts
-make test-n8n        # instala n8n en un contenedor Ubuntu 24.04 con su propio Docker y revisa HTTPS,
-                     # que volver a correr el instalador no cambie las claves y la bienvenida
-make validate-n8n    # valida la plantilla de Packer para n8n
+make app NAME=myapp
 ```
 
-`tests/e2e.sh` acepta `CHECK=https` (por defecto), `CHECK=tcp:<puerto>`, `WAIT=<segundos>` y `E2E_SYSTEMD_SHIM=1` (corre sshd y simula `systemctl`, para instaladores como el de Coolify: `make test-coolify E2E_SYSTEMD_SHIM=1 CHECK=tcp:8000 WAIT=180`). El contenedor no corre systemd: lo que dependa de servicios de systemd hay que probarlo en una VM.
+1. Fill in `apps/myapp/app.json`, English and `"es"`. One key per line: `install.sh` reads it without `jq`.
+2. Write the `docker-compose.yml` (or the install scripts) and adjust `scripts/010-myapp.sh`.
+3. In `001_onboot`, generate that app's secrets and start it.
+4. Write the welcome message in `99-one-click`, in both languages, with the same layout as the others.
+5. `make docs` to generate its guides, `make lint` and `make test-myapp`.
 
-## Construir imágenes en Proxmox VE
+## Testing
 
-Necesitas una plantilla base con cloud-init (Ubuntu 24.04 o Debian 12) que acepte una llave SSH para root, y un token de API con permiso para clonar y crear plantillas.
+```bash
+make lint                       # shellcheck every script
+make test-n8n                   # installs n8n in an Ubuntu 24.04 container with its own Docker and checks HTTPS,
+                                # that re-running the installer keeps the secrets, and the welcome message
+make test-n8n TRUOBOX_LANG=es   # the same, with messages in Spanish
+make validate-n8n               # validates the Packer template for n8n
+```
+
+`tests/e2e.sh` accepts `CHECK=https` (default), `CHECK=tcp:<port>`, `WAIT=<seconds>` and `E2E_SYSTEMD_SHIM=1` (runs sshd and fakes `systemctl`, for installers such as Coolify's: `make test-coolify E2E_SYSTEMD_SHIM=1 CHECK=tcp:8000 WAIT=180`). The container does not run systemd: anything that depends on systemd services has to be tested on a VM.
+
+## Building images on Proxmox VE
+
+You need a base template with cloud-init (Ubuntu 24.04 or Debian 12) that accepts an SSH key for root, and an API token allowed to clone and create templates.
 
 ```bash
 export PKR_VAR_proxmox_url="https://pve.example.com:8006/api2/json"
@@ -72,15 +85,15 @@ export PKR_VAR_proxmox_token_secret="..."
 export PKR_VAR_proxmox_node="pve1"
 export PKR_VAR_base_template="ubuntu-24.04-cloudinit"
 export PKR_VAR_ssh_private_key_file="$HOME/.ssh/packer"
-# opcionales: PKR_VAR_storage_pool, PKR_VAR_bridge, PKR_VAR_proxmox_insecure_tls
+# optional: PKR_VAR_lang (en or es), PKR_VAR_storage_pool, PKR_VAR_bridge, PKR_VAR_proxmox_insecure_tls
 
 make build-n8n
 ```
 
-El resultado es una plantilla `truobox-n8n-<fecha>`. Cada VM que se cree desde ella con cloud-init corre `001_onboot` en su primer arranque.
+The result is a `truobox-n8n-<date>` template. Every VM created from it with cloud-init runs `001_onboot` on its first boot.
 
-## Contribuir
+## Contributing
 
-- Un cambio por pull request, con `make lint`, `make docs` y la prueba de la app que tocaste.
-- No edites a mano `README.md`, `apps/*/README.md` ni `apps/*/install.sh`: los genera `make docs`.
-- Si una app falla, abre un issue con el sistema operativo, la app y la salida del instalador.
+- One change per pull request, with `make lint`, `make docs` and the test of the app you touched.
+- Don't edit `README.md`, `README.es.md`, `apps/*/README*.md` or `apps/*/install.sh` by hand: `make docs` generates them.
+- If an app fails, open an issue with the operating system, the app and the installer output.

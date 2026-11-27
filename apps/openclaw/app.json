@@ -9,44 +9,83 @@
   "needsDomain": true,
   "minRamMB": 2048,
   "minDiskGB": 15,
-  "what": "asistente de IA personal que corre en tu propio servidor y se conecta a tus canales",
+  "what": "a personal AI assistant that runs on your own server and connects to your channels",
   "officialUrl": "https://openclaw.ai/",
   "docsUrl": "https://docs.openclaw.ai/install/docker",
   "installs": [
-    "Docker y Docker Compose (si no están)",
-    "El gateway de OpenClaw (imagen oficial) con un token de acceso propio de tu servidor",
-    "Caddy como proxy con certificado HTTPS automático",
-    "Comandos `openclaw`, `openclaw-setup` (llave de IA) y `openclaw-pair` (vincular tu navegador)"
+    "Docker and Docker Compose (if missing)",
+    "The OpenClaw gateway (official image) with an access token unique to your server",
+    "Caddy as a reverse proxy with automatic HTTPS",
+    "The `openclaw`, `openclaw-setup` (AI key) and `openclaw-pair` (pair your browser) commands"
   ],
-  "access": "https://tu-dominio (con el token del gateway que aparece al entrar por SSH)",
-  "ports": "80 y 443",
+  "access": "https://your-domain (with the gateway token shown when you log in over SSH)",
+  "ports": "80, 443",
   "updates": "cd /opt/openclaw && docker compose pull && docker compose up -d",
   "faq": [
     [
-      "¿Cómo agrego mi llave de IA?",
-      "Entra por SSH y corre `openclaw-setup`: eliges Anthropic, OpenAI u OpenRouter, pegas la llave y queda configurado el modelo predeterminado del proveedor. La opción «Otro» abre el asistente de OpenClaw para el resto de proveedores y suscripciones."
+      "How do I add my AI key?",
+      "Log in over SSH and run `openclaw-setup`: choose Anthropic, OpenAI or OpenRouter, paste the key and the provider's default model is set up. The \"Other\" option opens OpenClaw's wizard for every other provider and subscription."
     ],
     [
-      "El panel dice «pairing required», ¿qué hago?",
-      "Es normal la primera vez que entras desde un navegador nuevo. Deja el panel abierto y corre `openclaw-pair` por SSH para aprobarlo."
+      "The panel says \"pairing required\", what do I do?",
+      "It is normal the first time you open it from a new browser. Leave the panel open and run `openclaw-pair` over SSH to approve it."
     ],
     [
-      "¿Dónde está el token del gateway?",
-      "En `/opt/openclaw/.env` (`GATEWAY_TOKEN`) y en el mensaje que ves al entrar por SSH. Es único para tu servidor y se conserva aunque vuelvas a correr el instalador."
+      "Where is the gateway token?",
+      "In `/opt/openclaw/.env` (`GATEWAY_TOKEN`) and in the message you see when you log in over SSH. It is unique to your server and is kept even if you run the installer again."
     ],
     [
-      "¿Puedo usar los comandos de OpenClaw?",
-      "Sí. `openclaw <comando>` corre la CLI dentro del contenedor con tu token, por ejemplo `openclaw status`, `openclaw channels add` u `openclaw tui`."
+      "Can I use the OpenClaw commands?",
+      "Yes. `openclaw <command>` runs the CLI inside the container with your token, for example `openclaw status`, `openclaw channels add` or `openclaw tui`."
     ],
     [
-      "¿Qué pasa al actualizar?",
-      "Al arrancar la imagen nueva, OpenClaw revisa y migra sus datos solo. Tu configuración, la llave de IA y el token se conservan en los volúmenes de Docker."
+      "What happens when I update?",
+      "When the new image starts, OpenClaw checks and migrates its data by itself. Your settings, AI key and token are kept in the Docker volumes."
     ]
   ],
   "keywords": [
-    "instalar OpenClaw en VPS",
+    "install OpenClaw on VPS",
     "OpenClaw self hosted",
-    "OpenClaw docker",
-    "asistente IA self hosted"
-  ]
+    "OpenClaw docker compose",
+    "self-hosted AI assistant",
+    "OpenClaw with HTTPS"
+  ],
+  "es": {
+    "what": "asistente de IA personal que corre en tu propio servidor y se conecta a tus canales",
+    "installs": [
+      "Docker y Docker Compose (si no están)",
+      "El gateway de OpenClaw (imagen oficial) con un token de acceso propio de tu servidor",
+      "Caddy como proxy con certificado HTTPS automático",
+      "Comandos `openclaw`, `openclaw-setup` (llave de IA) y `openclaw-pair` (vincular tu navegador)"
+    ],
+    "access": "https://tu-dominio (con el token del gateway que aparece al entrar por SSH)",
+    "faq": [
+      [
+        "¿Cómo agrego mi llave de IA?",
+        "Entra por SSH y corre `openclaw-setup`: eliges Anthropic, OpenAI u OpenRouter, pegas la llave y queda configurado el modelo predeterminado del proveedor. La opción «Otro» abre el asistente de OpenClaw para el resto de proveedores y suscripciones."
+      ],
+      [
+        "El panel dice «pairing required», ¿qué hago?",
+        "Es normal la primera vez que entras desde un navegador nuevo. Deja el panel abierto y corre `openclaw-pair` por SSH para aprobarlo."
+      ],
+      [
+        "¿Dónde está el token del gateway?",
+        "En `/opt/openclaw/.env` (`GATEWAY_TOKEN`) y en el mensaje que ves al entrar por SSH. Es único para tu servidor y se conserva aunque vuelvas a correr el instalador."
+      ],
+      [
+        "¿Puedo usar los comandos de OpenClaw?",
+        "Sí. `openclaw <comando>` corre la CLI dentro del contenedor con tu token, por ejemplo `openclaw status`, `openclaw channels add` u `openclaw tui`."
+      ],
+      [
+        "¿Qué pasa al actualizar?",
+        "Al arrancar la imagen nueva, OpenClaw revisa y migra sus datos solo. Tu configuración, la llave de IA y el token se conservan en los volúmenes de Docker."
+      ]
+    ],
+    "keywords": [
+      "instalar OpenClaw en VPS",
+      "OpenClaw self hosted",
+      "OpenClaw docker",
+      "asistente IA self hosted"
+    ]
+  }
 }

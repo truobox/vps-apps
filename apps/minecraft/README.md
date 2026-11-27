@@ -1,24 +1,28 @@
-# Instalar Servidor de Minecraft en un VPS
+**English** · [Español](README.es.md)
 
-**Servidor de Minecraft**: servidor de Minecraft Java Edition (Vanilla, Paper, Fabric o Forge). Esta es la receta con la que Truobox arma su VPS de Servidor de Minecraft en un clic, y la misma que puedes correr en cualquier VPS con Ubuntu o Debian.
+# How to install Minecraft Server on a VPS (Docker, HTTPS, one command)
 
-## Opción 1: VPS de Truobox con Servidor de Minecraft en un clic
+**Minecraft Server**: a Minecraft Java Edition server (Vanilla, Paper, Fabric or Forge). This is the recipe Truobox uses to build its one-click Minecraft Server VPS, and the same one you can run on any Ubuntu or Debian VPS.
 
-Al crear tu VPS en [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=minecraft) eliges **Servidor de Minecraft** y el servidor arranca con la app instalada, sus claves propias y el certificado HTTPS. Al entrar por SSH ves cómo acceder.
+## Option 1: Truobox VPS with Minecraft Server in one click
 
-## Opción 2: en tu propio VPS, con un comando
+When you create your VPS at [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=minecraft) you pick **Minecraft Server** and the server boots with the app installed, its own passwords and an HTTPS certificate. Log in over SSH to see how to access it.
 
-Requisitos:
+## Option 2: on your own VPS, with one command
 
-- Ubuntu 24.04 (o Debian 12 / Ubuntu 22.04 en adelante), con acceso root.
-- Al menos **2 GB de RAM** y **10 GB** libres en disco.
-- Puertos 25565 abiertos.
+Requirements:
+
+- Ubuntu 24.04 (or Debian 12 / Ubuntu 22.04 and later), with root access.
+- At least **2 GB of RAM** and **10 GB** of free disk.
+- Ports 25565 open.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh | sudo bash -s -- minecraft
 ```
 
-Si prefieres revisar el script antes de correrlo (es buena práctica):
+Server messages are in English. For Spanish, add `TRUOBOX_LANG=es` after `sudo`.
+
+If you'd rather review the script before running it (good practice):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh -o install.sh
@@ -26,60 +30,60 @@ less install.sh
 sudo bash install.sh minecraft
 ```
 
-## Qué instala
+## What it installs
 
-- Docker y Docker Compose (si no están)
-- Servidor de Minecraft Java Edition (Paper por defecto) con la imagen itzg/minecraft-server
-- Memoria de Java ajustada a la RAM de tu VPS y parámetros de rendimiento recomendados
-- Consola RCON con su contraseña propia, sin exponer el puerto a internet
-- El mundo guardado en /opt/minecraft/data, fácil de respaldar
+- Docker and Docker Compose (if missing)
+- Minecraft Java Edition server (Paper by default) with the itzg/minecraft-server image
+- Java memory sized to your VPS RAM and recommended performance flags
+- RCON console with its own password, without exposing the port to the internet
+- The world saved in /opt/minecraft/data, easy to back up
 
-Las contraseñas y claves se generan **en cada servidor** la primera vez que arranca; ninguna viene en la imagen ni de ejemplo. Correr el instalador de nuevo no las cambia.
+Passwords and keys are generated **on each server** the first time it boots; none ship in the image or as examples. Running the installer again does not change them.
 
-## Acceso
+## Access
 
-IP-de-tu-VPS:25565 desde Minecraft Java Edition (Multijugador > Agregar servidor)
+your-VPS-IP:25565 from Minecraft Java Edition (Multiplayer > Add Server)
 
-Los datos de acceso también aparecen al conectarte por SSH.
+The access details are also shown when you log in over SSH.
 
-## Actualizar
+## Update
 
 ```
-cd /opt/minecraft && docker compose pull && docker compose up -d (con MC_VERSION=LATEST toma la última versión de Minecraft)
+cd /opt/minecraft && docker compose pull && docker compose up -d (with MC_VERSION=LATEST it picks up the latest Minecraft release)
 ```
 
-## Preguntas frecuentes
+## Frequently asked questions
 
-**¿Cuánta RAM necesita?**
-2 GB para pocos jugadores en Vanilla o Paper; 4 a 8 GB con mods (Forge, Fabric) o más de 10 jugadores. El instalador le da a Java cerca del 75 % de la RAM del VPS; lo cambias con MEMORY en /opt/minecraft/.env.
+**How much RAM does it need?**
+2 GB for a few players on Vanilla or Paper; 4 to 8 GB with mods (Forge, Fabric) or more than 10 players. The installer gives Java about 75 % of the VPS RAM; change it with MEMORY in /opt/minecraft/.env.
 
-**¿Paper o Vanilla?**
-Paper rinde mejor y acepta plugins; Vanilla es el servidor oficial sin cambios. El instalador usa Paper; para cambiar, pon SERVER_TYPE=VANILLA (o FABRIC, FORGE) en /opt/minecraft/.env y corre docker compose up -d.
+**Paper or Vanilla?**
+Paper performs better and supports plugins; Vanilla is the official, unmodified server. The installer uses Paper; to switch, set SERVER_TYPE=VANILLA (or FABRIC, FORGE) in /opt/minecraft/.env and run docker compose up -d.
 
-**¿Cómo cambio de versión de Minecraft?**
-Pon la versión en MC_VERSION dentro de /opt/minecraft/.env (por ejemplo 1.21.4, o LATEST) y corre `cd /opt/minecraft && docker compose up -d`. Haz un respaldo antes: un mundo abierto en una versión nueva ya no abre en una anterior.
+**How do I change the Minecraft version?**
+Set the version in MC_VERSION inside /opt/minecraft/.env (for example 1.21.4, or LATEST) and run `cd /opt/minecraft && docker compose up -d`. Take a backup first: a world opened in a newer version no longer opens in an older one.
 
-**¿Por qué se pierden mis cambios en server.properties?**
-Nombre, jugadores, modo de juego, dificultad y memoria se toman de /opt/minecraft/.env en cada arranque. Cámbialos ahí; el resto de server.properties en /opt/minecraft/data sí se respeta.
+**Why are my server.properties changes lost?**
+Name, players, game mode, difficulty and memory are read from /opt/minecraft/.env on every start. Change them there; the rest of server.properties in /opt/minecraft/data is kept.
 
-**¿Cómo respaldo el mundo?**
-Detén el servidor y comprime la carpeta data: `cd /opt/minecraft && docker compose stop && tar czf /root/minecraft-$(date +%F).tar.gz data && docker compose start`.
+**How do I back up the world?**
+Stop the server and compress the data folder: `cd /opt/minecraft && docker compose stop && tar czf /root/minecraft-$(date +%F).tar.gz data && docker compose start`.
 
-**¿Funciona con Bedrock (celular y consolas)?**
-Este instalador es para Java Edition. Para Bedrock existe la imagen itzg/minecraft-bedrock-server.
+**Does it work with Bedrock (phones and consoles)?**
+This installer is for Java Edition. For Bedrock there is the itzg/minecraft-bedrock-server image.
 
-## Cómo está hecha
+## How it's built
 
-| Carpeta | Qué hace |
+| Folder | What it does |
 |---|---|
-| [`scripts/`](scripts/) | Se corre al armar la imagen: instala Servidor de Minecraft y descarga lo necesario. Sin claves. |
-| [`files/`](files/) | Archivos que se copian al servidor tal cual (configuración, mensaje de bienvenida). |
-| [`files/var/lib/cloud/scripts/per-instance/001_onboot`](files/var/lib/cloud/scripts/per-instance/001_onboot) | Primer arranque de cada servidor: genera sus claves y deja la app funcionando. |
+| [`scripts/`](scripts/) | Runs while the image is built: installs Minecraft Server and downloads what it needs. No secrets. |
+| [`files/`](files/) | Files copied to the server as is (configuration, welcome message). |
+| [`files/var/lib/cloud/scripts/per-instance/001_onboot`](files/var/lib/cloud/scripts/per-instance/001_onboot) | First boot of each server: generates its own keys and leaves the app running. |
 
 ---
 
-Documentación oficial de Servidor de Minecraft: https://docker-minecraft-server.readthedocs.io/
+Official Minecraft Server documentation: https://docker-minecraft-server.readthedocs.io/
 
-Otras apps: [n8n](../n8n/) · [Coolify](../coolify/) · [WordPress](../wordpress/) · [Supabase](../supabase/) · [Portainer](../portainer/) · [OpenClaw](../openclaw/) · [EasyPanel](../easypanel/) · [CyberPanel](../cyberpanel/)
+Other apps: [n8n](../n8n/) · [Coolify](../coolify/) · [WordPress](../wordpress/) · [Supabase](../supabase/) · [Portainer](../portainer/) · [OpenClaw](../openclaw/) · [EasyPanel](../easypanel/) · [CyberPanel](../cyberpanel/)
 
-<sub>crear servidor de Minecraft en VPS · servidor Minecraft Paper VPS · Minecraft server docker · hosting Minecraft</sub>
+<sub>Minecraft server hosting · how to make a Minecraft server on VPS · Minecraft Paper server VPS · Minecraft server docker compose · self hosted Minecraft server</sub>

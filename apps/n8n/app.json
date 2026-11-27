@@ -9,35 +9,65 @@
   "needsDomain": true,
   "minRamMB": 1024,
   "minDiskGB": 10,
-  "what": "automatización de flujos de trabajo (alternativa self-hosted a Zapier y Make)",
   "officialUrl": "https://n8n.io/",
   "docsUrl": "https://docs.n8n.io/hosting/",
-  "installs": [
-    "Docker y Docker Compose (si no están)",
-    "n8n con su clave de cifrado propia",
-    "Caddy como proxy con certificado HTTPS automático"
-  ],
-  "access": "https://tu-dominio",
-  "ports": "80 y 443",
+  "ports": "80, 443",
   "updates": "cd /opt/n8n && docker compose pull && docker compose up -d",
+  "what": "workflow automation (a self-hosted alternative to Zapier and Make)",
+  "installs": [
+    "Docker and Docker Compose (if missing)",
+    "n8n with its own encryption key",
+    "Caddy as a reverse proxy with automatic HTTPS"
+  ],
+  "access": "https://your-domain",
   "faq": [
     [
-      "¿Funcionan los webhooks?",
-      "Sí. El instalador configura `WEBHOOK_URL` con tu dominio en HTTPS, que es lo que piden Telegram, WhatsApp, Stripe y la mayoría de los servicios."
+      "Do webhooks work?",
+      "Yes. The installer sets `WEBHOOK_URL` to your HTTPS domain, which is what Telegram, WhatsApp, Stripe and most services require."
     ],
     [
-      "¿Cuánta RAM necesita n8n?",
-      "Con 1 GB arranca; para flujos con muchos datos o ejecuciones en paralelo conviene 2 a 4 GB."
+      "How much RAM does n8n need?",
+      "It starts with 1 GB; for workflows with a lot of data or parallel executions, 2 to 4 GB is better."
     ],
     [
-      "¿Qué pasa si pierdo el archivo .env?",
-      "Guarda una copia de `/opt/n8n/.env`: sin `N8N_ENCRYPTION_KEY` no se pueden leer las credenciales que n8n guardó."
+      "What if I lose the .env file?",
+      "Keep a copy of `/opt/n8n/.env`: without `N8N_ENCRYPTION_KEY` the credentials n8n saved cannot be read."
     ]
   ],
   "keywords": [
-    "instalar n8n en VPS",
+    "install n8n on VPS",
     "n8n self hosted",
     "n8n docker compose",
-    "n8n con HTTPS"
-  ]
+    "n8n with HTTPS",
+    "self-hosted Zapier alternative"
+  ],
+  "es": {
+    "what": "automatización de flujos de trabajo (alternativa self-hosted a Zapier y Make)",
+    "installs": [
+      "Docker y Docker Compose (si no están)",
+      "n8n con su clave de cifrado propia",
+      "Caddy como proxy con certificado HTTPS automático"
+    ],
+    "access": "https://tu-dominio",
+    "faq": [
+      [
+        "¿Funcionan los webhooks?",
+        "Sí. El instalador configura `WEBHOOK_URL` con tu dominio en HTTPS, que es lo que piden Telegram, WhatsApp, Stripe y la mayoría de los servicios."
+      ],
+      [
+        "¿Cuánta RAM necesita n8n?",
+        "Con 1 GB arranca; para flujos con muchos datos o ejecuciones en paralelo conviene 2 a 4 GB."
+      ],
+      [
+        "¿Qué pasa si pierdo el archivo .env?",
+        "Guarda una copia de `/opt/n8n/.env`: sin `N8N_ENCRYPTION_KEY` no se pueden leer las credenciales que n8n guardó."
+      ]
+    ],
+    "keywords": [
+      "instalar n8n en VPS",
+      "n8n self hosted",
+      "n8n docker compose",
+      "n8n con HTTPS"
+    ]
+  }
 }

@@ -1,24 +1,28 @@
-# Instalar CyberPanel en un VPS
+**English** · [Español](README.es.md)
 
-**CyberPanel**: panel de hosting gratuito con OpenLiteSpeed para sitios, correo, DNS y bases de datos. Esta es la receta con la que Truobox arma su VPS de CyberPanel en un clic, y la misma que puedes correr en cualquier VPS con Ubuntu o Debian.
+# How to install CyberPanel on a VPS (Docker, HTTPS, one command)
 
-## Opción 1: VPS de Truobox con CyberPanel en un clic
+**CyberPanel**: a free hosting control panel with OpenLiteSpeed for websites, email, DNS and databases. This is the recipe Truobox uses to build its one-click CyberPanel VPS, and the same one you can run on any Ubuntu or Debian VPS.
 
-Al crear tu VPS en [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=cyberpanel) eliges **CyberPanel** y el servidor arranca con la app instalada, sus claves propias y el certificado HTTPS. Al entrar por SSH ves cómo acceder.
+## Option 1: Truobox VPS with CyberPanel in one click
 
-## Opción 2: en tu propio VPS, con un comando
+When you create your VPS at [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=cyberpanel) you pick **CyberPanel** and the server boots with the app installed, its own passwords and an HTTPS certificate. Log in over SSH to see how to access it.
 
-Requisitos:
+## Option 2: on your own VPS, with one command
 
-- Ubuntu 20.04, 22.04, 24.04 y 26.04 (x86_64); CyberPanel también soporta AlmaLinux 8, 9 y 10, que este instalador no cubre, con acceso root.
-- Al menos **2 GB de RAM** y **20 GB** libres en disco.
-- Puertos 80, 443 y 8090; 7080 (WebAdmin de OpenLiteSpeed); correo 25, 465, 587, 110, 143, 993 y 995; FTP 21 y 40110-40210; DNS 53 abiertos.
+Requirements:
+
+- Ubuntu 20.04, 22.04, 24.04 and 26.04 (x86_64); CyberPanel also supports AlmaLinux 8, 9 and 10, which this installer does not cover
+- At least **2 GB of RAM** and **20 GB** of free disk.
+- Ports 80, 443, 8090, 7080 (OpenLiteSpeed WebAdmin); SMTP/POP3/IMAP 25, 465, 587, 110, 143, 993, 995; FTP 21, 40110-40210; DNS 53 open.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh | sudo bash -s -- cyberpanel
 ```
 
-Si prefieres revisar el script antes de correrlo (es buena práctica):
+Server messages are in English. For Spanish, add `TRUOBOX_LANG=es` after `sudo`.
+
+If you'd rather review the script before running it (good practice):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh -o install.sh
@@ -26,56 +30,56 @@ less install.sh
 sudo bash install.sh cyberpanel
 ```
 
-## Qué instala
+## What it installs
 
-- CyberPanel con OpenLiteSpeed, MariaDB, Postfix, Dovecot, PowerDNS y Pure-FTPd, con su instalador oficial
-- Memcached y Redis con sus extensiones de PHP
-- Contraseña de administrador generada al azar en cada servidor, guardada en un archivo que solo lee root
-- firewalld como firewall (CyberPanel reemplaza a ufw)
+- CyberPanel with OpenLiteSpeed, MariaDB, Postfix, Dovecot, PowerDNS and Pure-FTPd, using its official installer
+- Memcached and Redis with their PHP extensions
+- An administrator password generated at random on each server, saved in a file only root can read
+- firewalld as the firewall (CyberPanel replaces ufw)
 
-Las contraseñas y claves se generan **en cada servidor** la primera vez que arranca; ninguna viene en la imagen ni de ejemplo. Correr el instalador de nuevo no las cambia.
+Passwords and keys are generated **on each server** the first time it boots; none ship in the image or as examples. Running the installer again does not change them.
 
-## Acceso
+## Access
 
-https://IP-del-VPS:8090 (usuario admin, contraseña en /etc/cyberpanel/adminPass)
+https://VPS-IP:8090 (user admin, password in /etc/cyberpanel/adminPass)
 
-Los datos de acceso también aparecen al conectarte por SSH.
+The access details are also shown when you log in over SSH.
 
-## Actualizar
+## Update
 
 ```
 sh <(curl -fsSL https://raw.githubusercontent.com/usmannasir/cyberpanel/stable/preUpgrade.sh)
 ```
 
-## Preguntas frecuentes
+## Frequently asked questions
 
-**¿Qué sistema operativo necesito?**
-Un VPS limpio con Ubuntu 20.04, 22.04, 24.04 o 26.04 de 64 bits (x86_64). La imagen de Truobox usa Ubuntu 24.04. No lo instales sobre un servidor que ya tenga otro panel, Docker o un servidor web.
+**Which operating system do I need?**
+A clean VPS with 64-bit (x86_64) Ubuntu 20.04, 22.04, 24.04 or 26.04. The Truobox image uses Ubuntu 24.04. Do not install it on a server that already has another panel, Docker or a web server.
 
-**¿Cuánto tarda?**
-Entre 10 y 20 minutos: el instalador oficial corre en el primer arranque de tu servidor. Mientras tanto el acceso SSH espera; al entrar, el mensaje de bienvenida te dice si terminó.
+**How long does it take?**
+Between 10 and 20 minutes: the official installer runs on your server's first boot. Meanwhile SSH access waits; when you log in, the welcome message tells you whether it finished.
 
-**¿Dónde está la contraseña de admin?**
-Se genera al azar en cada servidor y queda en `/etc/cyberpanel/adminPass`, que solo puede leer root. Para cambiarla: `adminPass 'tu-nueva-contraseña'`.
+**Where is the admin password?**
+It is generated at random on each server and saved in `/etc/cyberpanel/adminPass`, which only root can read. To change it: `adminPass 'your-new-password'`.
 
-**¿Por qué el navegador avisa del certificado?**
-El panel en el puerto 8090 usa un certificado autofirmado hasta que le asignas un dominio desde SSL > Hostname SSL.
+**Why does the browser warn about the certificate?**
+The panel on port 8090 uses a self-signed certificate until you assign it a domain from SSL > Hostname SSL.
 
-**¿CyberPanel o cPanel?**
-CyberPanel es gratis y usa OpenLiteSpeed; cPanel tiene licencia paga y más ecosistema. Para pocos sitios propios, CyberPanel alcanza.
+**CyberPanel or cPanel?**
+CyberPanel is free and uses OpenLiteSpeed; cPanel needs a paid license and has a bigger ecosystem. For a few sites of your own, CyberPanel is enough.
 
-## Cómo está hecha
+## How it's built
 
-| Carpeta | Qué hace |
+| Folder | What it does |
 |---|---|
-| [`scripts/`](scripts/) | Se corre al armar la imagen: instala CyberPanel y descarga lo necesario. Sin claves. |
-| [`files/`](files/) | Archivos que se copian al servidor tal cual (configuración, mensaje de bienvenida). |
-| [`files/var/lib/cloud/scripts/per-instance/001_onboot`](files/var/lib/cloud/scripts/per-instance/001_onboot) | Primer arranque de cada servidor: genera sus claves y deja la app funcionando. |
+| [`scripts/`](scripts/) | Runs while the image is built: installs CyberPanel and downloads what it needs. No secrets. |
+| [`files/`](files/) | Files copied to the server as is (configuration, welcome message). |
+| [`files/var/lib/cloud/scripts/per-instance/001_onboot`](files/var/lib/cloud/scripts/per-instance/001_onboot) | First boot of each server: generates its own keys and leaves the app running. |
 
 ---
 
-Documentación oficial de CyberPanel: https://cyberpanel.net/KnowledgeBase/
+Official CyberPanel documentation: https://cyberpanel.net/KnowledgeBase/
 
-Otras apps: [n8n](../n8n/) · [Coolify](../coolify/) · [WordPress](../wordpress/) · [Supabase](../supabase/) · [Portainer](../portainer/) · [OpenClaw](../openclaw/) · [EasyPanel](../easypanel/) · [Servidor de Minecraft](../minecraft/)
+Other apps: [n8n](../n8n/) · [Coolify](../coolify/) · [WordPress](../wordpress/) · [Supabase](../supabase/) · [Portainer](../portainer/) · [OpenClaw](../openclaw/) · [EasyPanel](../easypanel/) · [Minecraft Server](../minecraft/)
 
-<sub>instalar CyberPanel en VPS · CyberPanel OpenLiteSpeed · panel de hosting gratis VPS · alternativa a cPanel gratis</sub>
+<sub>install CyberPanel on VPS · CyberPanel OpenLiteSpeed · CyberPanel Ubuntu 24.04 · free hosting control panel for VPS · free cPanel alternative</sub>

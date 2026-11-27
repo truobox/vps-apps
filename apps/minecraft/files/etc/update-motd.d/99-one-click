@@ -5,6 +5,7 @@ ip=$(cat /opt/minecraft/.public-ip 2>/dev/null)
 type=$(grep '^SERVER_TYPE=' /opt/minecraft/.env 2>/dev/null | cut -d= -f2-)
 version=$(grep '^MC_VERSION=' /opt/minecraft/.env 2>/dev/null | cut -d= -f2-)
 memory=$(grep '^MEMORY=' /opt/minecraft/.env 2>/dev/null | cut -d= -f2-)
+if [ "$(cat /etc/truobox/lang 2>/dev/null)" = "es" ]; then
 cat <<EOM
 
   Tu servidor de Minecraft (${type:-PAPER} ${version:-LATEST}, ${memory:-?} de memoria) está en:
@@ -24,7 +25,32 @@ cat <<EOM
     Actualizar:  cd /opt/minecraft && docker compose pull && docker compose up -d
     Respaldo:    cd /opt/minecraft && docker compose stop && tar czf /root/minecraft-\$(date +%F).tar.gz data && docker compose start
 
-  Guía: https://github.com/truobox/vps-apps/tree/main/apps/minecraft
+  Guía: https://github.com/truobox/vps-apps/blob/main/apps/minecraft/README.es.md
 
   Para borrar este mensaje: rm -f $(readlink -f "$0")
 EOM
+else
+cat <<EOM
+
+  Your Minecraft server (${type:-PAPER} ${version:-LATEST}, ${memory:-?} of memory) is at:
+    ${ip:-<preparing...>}:25565
+
+  Getting started
+    1. In Minecraft Java Edition: Multiplayer > Add Server, with the address above.
+       The first start takes a few minutes while it downloads the server and generates the world.
+    2. Open the console to run commands (op, whitelist, say...); exit with Ctrl+C:
+         cd /opt/minecraft && docker compose exec minecraft rcon-cli
+    3. To change type, version, players or memory, edit /opt/minecraft/.env and run:
+         cd /opt/minecraft && docker compose up -d
+
+  Manage
+    Files:    /opt/minecraft  (docker-compose.yml, .env, data/ with the world)
+    Logs:     cd /opt/minecraft && docker compose logs -f minecraft
+    Update:   cd /opt/minecraft && docker compose pull && docker compose up -d
+    Backup:   cd /opt/minecraft && docker compose stop && tar czf /root/minecraft-\$(date +%F).tar.gz data && docker compose start
+
+  Guide: https://github.com/truobox/vps-apps/tree/main/apps/minecraft
+
+  To remove this message: rm -f $(readlink -f "$0")
+EOM
+fi

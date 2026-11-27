@@ -1,24 +1,28 @@
-# Instalar EasyPanel en un VPS
+**English** · [Español](README.es.md)
 
-**EasyPanel**: panel para desplegar apps en Docker con plantillas de un clic. Esta es la receta con la que Truobox arma su VPS de EasyPanel en un clic, y la misma que puedes correr en cualquier VPS con Ubuntu o Debian.
+# How to install EasyPanel on a VPS (Docker, HTTPS, one command)
 
-## Opción 1: VPS de Truobox con EasyPanel en un clic
+**EasyPanel**: a server control panel to deploy Docker apps with one-click templates. This is the recipe Truobox uses to build its one-click EasyPanel VPS, and the same one you can run on any Ubuntu or Debian VPS.
 
-Al crear tu VPS en [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=easypanel) eliges **EasyPanel** y el servidor arranca con la app instalada, sus claves propias y el certificado HTTPS. Al entrar por SSH ves cómo acceder.
+## Option 1: Truobox VPS with EasyPanel in one click
 
-## Opción 2: en tu propio VPS, con un comando
+When you create your VPS at [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=easypanel) you pick **EasyPanel** and the server boots with the app installed, its own passwords and an HTTPS certificate. Log in over SSH to see how to access it.
 
-Requisitos:
+## Option 2: on your own VPS, with one command
 
-- Ubuntu 24.04 (o Debian 12 / Ubuntu 22.04 en adelante), con acceso root.
-- Al menos **2 GB de RAM** y **20 GB** libres en disco.
-- Puertos 80, 443 y 3000 abiertos.
+Requirements:
+
+- Ubuntu 24.04 (or Debian 12 / Ubuntu 22.04 and later), with root access.
+- At least **2 GB of RAM** and **20 GB** of free disk.
+- Ports 80, 443, 3000 open.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh | sudo bash -s -- easypanel
 ```
 
-Si prefieres revisar el script antes de correrlo (es buena práctica):
+Server messages are in English. For Spanish, add `TRUOBOX_LANG=es` after `sudo`.
+
+If you'd rather review the script before running it (good practice):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh -o install.sh
@@ -26,54 +30,54 @@ less install.sh
 sudo bash install.sh easypanel
 ```
 
-## Qué instala
+## What it installs
 
-- Docker (si no está)
-- EasyPanel con su contenedor oficial de instalación, que activa Docker Swarm y trae su propio proxy (Traefik) con certificados HTTPS
+- Docker (if missing)
+- EasyPanel through its official setup container, which enables Docker Swarm and brings its own proxy (Traefik) with HTTPS certificates
 
-Las contraseñas y claves se generan **en cada servidor** la primera vez que arranca; ninguna viene en la imagen ni de ejemplo. Correr el instalador de nuevo no las cambia.
+Passwords and keys are generated **on each server** the first time it boots; none ship in the image or as examples. Running the installer again does not change them.
 
-## Acceso
+## Access
 
-http://IP-del-VPS:3000 (después le asignas un dominio con HTTPS desde Settings)
+http://VPS-IP:3000 (then assign it a domain with HTTPS under Settings)
 
-Los datos de acceso también aparecen al conectarte por SSH.
+The access details are also shown when you log in over SSH.
 
-## Actualizar
+## Update
 
 ```
-Desde el propio panel de EasyPanel, en Settings.
+From the EasyPanel dashboard itself, under Settings.
 ```
 
-## Preguntas frecuentes
+## Frequently asked questions
 
-**¿Necesito un VPS limpio?**
-Sí: EasyPanel necesita los puertos 80 y 443 libres. El instalador se detiene si ya están en uso.
+**Do I need a clean VPS?**
+Yes: EasyPanel needs ports 80 and 443 free. The installer stops if they are already in use.
 
-**¿Quién es el administrador?**
-La primera cuenta que se crea en http://IP-del-VPS:3000. Entra y créala apenas el servidor esté listo.
+**Who is the administrator?**
+The first account created at http://VPS-IP:3000. Open it and create that account as soon as the server is ready.
 
-**¿Cómo uso mi dominio?**
-Crea un registro A hacia el VPS y asígnalo al panel en Settings; EasyPanel emite el certificado HTTPS. Cada app que despliegues puede tener su propio dominio.
+**How do I use my own domain?**
+Create an A record to the VPS and assign it to the panel under Settings; EasyPanel issues the HTTPS certificate. Each app you deploy can have its own domain.
 
-**¿Puedo cerrar el puerto 3000 con ufw?**
-No sirve: Docker publica el puerto por fuera de ufw. Con el dominio del panel funcionando, entra siempre por HTTPS.
+**Can I close port 3000 with ufw?**
+It won't help: Docker publishes the port around ufw. Once the panel domain works, always use HTTPS.
 
-**¿Es gratis?**
-EasyPanel tiene un plan gratuito con límites y planes pagos; revisa las condiciones en su sitio.
+**Is it free?**
+EasyPanel has a free plan with limits and paid plans; check the terms on its website.
 
-## Cómo está hecha
+## How it's built
 
-| Carpeta | Qué hace |
+| Folder | What it does |
 |---|---|
-| [`scripts/`](scripts/) | Se corre al armar la imagen: instala EasyPanel y descarga lo necesario. Sin claves. |
-| [`files/`](files/) | Archivos que se copian al servidor tal cual (configuración, mensaje de bienvenida). |
-| [`files/var/lib/cloud/scripts/per-instance/001_onboot`](files/var/lib/cloud/scripts/per-instance/001_onboot) | Primer arranque de cada servidor: genera sus claves y deja la app funcionando. |
+| [`scripts/`](scripts/) | Runs while the image is built: installs EasyPanel and downloads what it needs. No secrets. |
+| [`files/`](files/) | Files copied to the server as is (configuration, welcome message). |
+| [`files/var/lib/cloud/scripts/per-instance/001_onboot`](files/var/lib/cloud/scripts/per-instance/001_onboot) | First boot of each server: generates its own keys and leaves the app running. |
 
 ---
 
-Documentación oficial de EasyPanel: https://easypanel.io/docs
+Official EasyPanel documentation: https://easypanel.io/docs
 
-Otras apps: [n8n](../n8n/) · [Coolify](../coolify/) · [WordPress](../wordpress/) · [Supabase](../supabase/) · [Portainer](../portainer/) · [OpenClaw](../openclaw/) · [CyberPanel](../cyberpanel/) · [Servidor de Minecraft](../minecraft/)
+Other apps: [n8n](../n8n/) · [Coolify](../coolify/) · [WordPress](../wordpress/) · [Supabase](../supabase/) · [Portainer](../portainer/) · [OpenClaw](../openclaw/) · [CyberPanel](../cyberpanel/) · [Minecraft Server](../minecraft/)
 
-<sub>instalar EasyPanel en VPS · EasyPanel Ubuntu · panel Docker para VPS</sub>
+<sub>install EasyPanel on VPS · EasyPanel self hosted · EasyPanel Ubuntu · Docker control panel for VPS · self-hosted Heroku alternative</sub>

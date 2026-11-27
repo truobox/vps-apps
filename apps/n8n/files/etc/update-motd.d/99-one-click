@@ -1,6 +1,7 @@
 #!/bin/sh
 # Configured as part of the Truobox 1-Click build.
 domain=$(grep '^DOMAIN=' /opt/n8n/.env 2>/dev/null | cut -d= -f2-)
+if [ "$(cat /etc/truobox/lang 2>/dev/null)" = "es" ]; then
 cat <<EOM
 
   n8n está listo en: https://${domain:-<preparando...>}
@@ -17,7 +18,29 @@ cat <<EOM
     Logs:        cd /opt/n8n && docker compose logs -f n8n
     Actualizar:  cd /opt/n8n && docker compose pull && docker compose up -d
 
-  Guía: https://github.com/truobox/vps-apps/tree/main/apps/n8n
+  Guía: https://github.com/truobox/vps-apps/blob/main/apps/n8n/README.es.md
 
   Para borrar este mensaje: rm -f $(readlink -f "$0")
 EOM
+else
+cat <<EOM
+
+  n8n is ready at: https://${domain:-<preparing...>}
+
+  Getting started
+    1. Open the address and create the n8n owner account.
+    2. Your own domain? Create an A record to this server and run:
+         truobox-domain n8n.yourdomain.com
+    3. Keep a copy of /opt/n8n/.env: without N8N_ENCRYPTION_KEY the
+       credentials n8n saved cannot be read.
+
+  Manage
+    Files:    /opt/n8n  (docker-compose.yml, .env, Caddyfile)
+    Logs:     cd /opt/n8n && docker compose logs -f n8n
+    Update:   cd /opt/n8n && docker compose pull && docker compose up -d
+
+  Guide: https://github.com/truobox/vps-apps/tree/main/apps/n8n
+
+  To remove this message: rm -f $(readlink -f "$0")
+EOM
+fi

@@ -14,4 +14,4 @@ save_app_state
 
 /usr/local/bin/truobox-coolify install
 /usr/local/bin/truobox-coolify repair-ssh \
-  || warn "Coolify quedó instalado, pero todavía no puede entrar por SSH a este servidor. Repáralo con: truobox-coolify repair-ssh"
+  || warn "$(t "Coolify is installed, but it cannot log in to this server over SSH yet. Fix it with: truobox-coolify repair-ssh" "Coolify quedó instalado, pero todavía no puede entrar por SSH a este servidor. Repáralo con: truobox-coolify repair-ssh")"

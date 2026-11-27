@@ -6,7 +6,7 @@
 set -euo pipefail
 # shellcheck source=/dev/null
 . /usr/local/lib/truobox/lib.sh
-APP_NAME="Servidor de Minecraft"; APP_SLUG="minecraft"; APP_DIR="/opt/minecraft"; CADDY_UPSTREAM=""
+APP_NAME="Minecraft Server"; APP_SLUG="minecraft"; APP_DIR="/opt/minecraft"; CADDY_UPSTREAM=""
 cd "$APP_DIR"
 
 # .env values are written with sed and read by Compose: keep them on one line, without sed metacharacters.
@@ -38,10 +38,10 @@ mem_mb=$(( ram_mb * 3 / 4 ))
 [ "$mem_mb" -le $(( ram_mb - 768 )) ] || mem_mb=$(( ram_mb - 768 ))
 [ "$mem_mb" -ge 1024 ] || mem_mb=1024
 
-setting SERVER_NAME "Nombre del servidor" "Mi servidor de Minecraft"
-setting SERVER_TYPE "Tipo de servidor (PAPER, VANILLA, FABRIC, FORGE)" "PAPER"
-setting MC_VERSION "Versión de Minecraft (LATEST o, por ejemplo, 1.21.4)" "LATEST"
-setting OPS "Tu usuario de Minecraft para hacerlo operador (opcional)" ""
+setting SERVER_NAME "$(t "Server name" "Nombre del servidor")" "$(t "My Minecraft server" "Mi servidor de Minecraft")"
+setting SERVER_TYPE "$(t "Server type (PAPER, VANILLA, FABRIC, FORGE)" "Tipo de servidor (PAPER, VANILLA, FABRIC, FORGE)")" "PAPER"
+setting MC_VERSION "$(t "Minecraft version (LATEST or, for example, 1.21.4)" "Versión de Minecraft (LATEST o, por ejemplo, 1.21.4)")" "LATEST"
+setting OPS "$(t "Your Minecraft username to make you an operator (optional)" "Tu usuario de Minecraft para hacerlo operador (opcional)")" ""
 setting MAX_PLAYERS "" "20"
 setting GAME_MODE "" "survival"
 setting DIFFICULTY "" "normal"
@@ -53,8 +53,8 @@ env_keep .env RCON_PASSWORD "$(random_secret 16)"
 env_put .env SERVER_TYPE "$(env_get .env SERVER_TYPE | tr '[:lower:]' '[:upper:]')"
 env_put .env GAME_MODE "$(env_get .env GAME_MODE | tr '[:upper:]' '[:lower:]')"
 env_put .env DIFFICULTY "$(env_get .env DIFFICULTY | tr '[:upper:]' '[:lower:]')"
-env_get .env MEMORY | grep -Eq '^[0-9]+[MG]$' || die "MEMORY debe ser como 1536M o 4G."
-env_get .env MAX_PLAYERS | grep -Eq '^[0-9]+$' || die "MAX_PLAYERS debe ser un número."
+grep -Eq '^[0-9]+[MG]$' <<< "$(env_get .env MEMORY)" || die "$(t "MEMORY must look like 1536M or 4G." "MEMORY debe ser como 1536M o 4G.")"
+grep -Eq '^[0-9]+$' <<< "$(env_get .env MAX_PLAYERS)" || die "$(t "MAX_PLAYERS must be a number." "MAX_PLAYERS debe ser un número.")"
 
 # The image runs the server as UID 1000; the world lives next to the compose file for easy backups.
 mkdir -p data

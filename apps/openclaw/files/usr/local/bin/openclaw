@@ -4,9 +4,11 @@
 # work without extra flags.
 # Adapted from digitalocean/droplet-1-clicks (MIT).
 set -euo pipefail
+TRUOBOX_LANG="${TRUOBOX_LANG:-$(cat /etc/truobox/lang 2>/dev/null || true)}"
+t() { if [ "$TRUOBOX_LANG" = "es" ]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
 cd /opt/openclaw
-if ! docker compose ps --status running --services 2>/dev/null | grep -qx openclaw-gateway; then
-  echo "Error: OpenClaw no está corriendo. Inícialo con: cd /opt/openclaw && docker compose up -d" >&2
+if ! grep -qx openclaw-gateway <<<"$(docker compose ps --status running --services 2>/dev/null)"; then
+  echo "Error: $(t "OpenClaw is not running. Start it with: cd /opt/openclaw && docker compose up -d" "OpenClaw no está corriendo. Inícialo con: cd /opt/openclaw && docker compose up -d")" >&2
   exit 1
 fi
 tty=()

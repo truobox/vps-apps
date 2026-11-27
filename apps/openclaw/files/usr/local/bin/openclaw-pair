@@ -8,7 +8,7 @@
 set -euo pipefail
 # shellcheck source=/dev/null
 . /usr/local/lib/truobox/lib.sh
-[ "$(id -u)" -eq 0 ] || die "corre el comando como root."
+[ "$(id -u)" -eq 0 ] || die "$(t "run the command as root." "corre el comando como root.")"
 
 yes=0
 case "${1:-}" in --yes|-y) yes=1 ;; esac
@@ -16,13 +16,13 @@ case "${1:-}" in --yes|-y) yes=1 ;; esac
 # One line per pending request: <requestId><TAB><description>.
 # The JSON is parsed with the container's Node, so the host needs no jq.
 pending() {
-  openclaw devices list --json 2>/dev/null | (cd /opt/openclaw && docker compose exec -T openclaw-gateway node -e '
+  openclaw devices list --json 2>/dev/null | (cd /opt/openclaw && docker compose exec -T -e "LABEL_DEVICE=$(t device dispositivo)" -e "LABEL_FROM=$(t from desde)" openclaw-gateway node -e '
     let s = "";
     process.stdin.on("data", (d) => (s += d)).on("end", () => {
       for (const p of JSON.parse(s).pending || []) {
-        const name = p.displayName || p.clientId || p.deviceId || "dispositivo";
+        const name = p.displayName || p.clientId || p.deviceId || process.env.LABEL_DEVICE;
         const ip = p.remoteIp || p.ip || "";
-        console.log(p.requestId + "\t" + name + (ip ? " desde " + ip : ""));
+        console.log(p.requestId + "\t" + name + (ip ? " " + process.env.LABEL_FROM + " " + ip : ""));
       }
     });')
 }
@@ -32,24 +32,24 @@ for _ in $(seq 1 12); do
   requests=$(pending || true)
   [ -n "$requests" ] && break
   [ "$yes" = 1 ] && break
-  info "No hay solicitudes pendientes. Abre el panel, pega el token y pulsa Conectar; reviso de nuevo en 5 segundos (Ctrl+C para salir)."
+  info "$(t "No pending requests. Open the panel, paste the token and click Connect; checking again in 5 seconds (Ctrl+C to quit)." "No hay solicitudes pendientes. Abre el panel, pega el token y pulsa Conectar; reviso de nuevo en 5 segundos (Ctrl+C para salir).")"
   sleep 5
 done
-[ -n "$requests" ] || die "no hay solicitudes de vinculación pendientes."
+[ -n "$requests" ] || die "$(t "there are no pending pairing requests." "no hay solicitudes de vinculación pendientes.")"
 
 approved=0
 while IFS=$'\t' read -r id desc; do
   [ -n "$id" ] || continue
   if [ "$yes" != 1 ]; then
-    read -r -p "¿Aprobar ${desc} (${id})? [s/N] " answer < /dev/tty || answer=""
+    read -r -p "$(t "Approve ${desc} (${id})? [y/N] " "¿Aprobar ${desc} (${id})? [s/N] ")" answer < /dev/tty || answer=""
     case "${answer,,}" in s|si|sí|y|yes) ;; *) continue ;; esac
   fi
   if openclaw devices approve "$id" >/dev/null; then
-    info "Aprobado: ${desc}"
+    info "$(t "Approved: ${desc}" "Aprobado: ${desc}")"
     approved=$((approved + 1))
   else
-    warn "no se pudo aprobar ${id}; revisa con: openclaw devices list"
+    warn "$(t "could not approve ${id}; check with: openclaw devices list" "no se pudo aprobar ${id}; revisa con: openclaw devices list")"
   fi
 done <<< "$requests"
 
-[ "$approved" -eq 0 ] || info "Listo. Recarga el panel de OpenClaw en tu navegador."
+[ "$approved" -eq 0 ] || info "$(t "Done. Reload the OpenClaw panel in your browser." "Listo. Recarga el panel de OpenClaw en tu navegador.")"

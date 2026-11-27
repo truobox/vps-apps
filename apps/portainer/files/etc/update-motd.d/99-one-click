@@ -1,6 +1,7 @@
 #!/bin/sh
 # Configured as part of the Truobox 1-Click build.
 domain=$(grep '^DOMAIN=' /opt/portainer/.env 2>/dev/null | cut -d= -f2-)
+if [ "$(cat /etc/truobox/lang 2>/dev/null)" = "es" ]; then
 cat <<EOM
 
   Portainer está listo en: https://${domain:-<preparando...>}
@@ -17,7 +18,29 @@ cat <<EOM
     Logs:        cd /opt/portainer && docker compose logs -f portainer
     Actualizar:  cd /opt/portainer && docker compose pull && docker compose up -d
 
-  Guía: https://github.com/truobox/vps-apps/tree/main/apps/portainer
+  Guía: https://github.com/truobox/vps-apps/blob/main/apps/portainer/README.es.md
 
   Para borrar este mensaje: rm -f $(readlink -f "$0")
 EOM
+else
+cat <<EOM
+
+  Portainer is ready at: https://${domain:-<preparing...>}
+
+  Getting started
+    1. Open the address and create the admin user within the next
+       5 minutes: after that Portainer locks the setup for security. If it does:
+         cd /opt/portainer && docker compose restart portainer
+    2. Your own domain? Create an A record to this server and run:
+         truobox-domain portainer.yourdomain.com
+
+  Manage
+    Files:    /opt/portainer  (docker-compose.yml, .env, Caddyfile)
+    Logs:     cd /opt/portainer && docker compose logs -f portainer
+    Update:   cd /opt/portainer && docker compose pull && docker compose up -d
+
+  Guide: https://github.com/truobox/vps-apps/tree/main/apps/portainer
+
+  To remove this message: rm -f $(readlink -f "$0")
+EOM
+fi

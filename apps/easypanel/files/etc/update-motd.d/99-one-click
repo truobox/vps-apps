@@ -5,11 +5,12 @@ ip=$(cat /var/lib/truobox/public_ip 2>/dev/null)
 if docker service inspect easypanel >/dev/null 2>&1; then
   url="http://${ip}:3000"
 else
-  url="<preparando...>"
+  url=""
 fi
+if [ "$(cat /etc/truobox/lang 2>/dev/null)" = "es" ]; then
 cat <<EOM
 
-  EasyPanel está listo en: ${url}
+  EasyPanel está listo en: ${url:-<preparando...>}
 
   Primeros pasos
     1. Abre la dirección y crea tu usuario de inmediato: la primera cuenta
@@ -25,7 +26,31 @@ cat <<EOM
     Logs:        docker service logs -f easypanel
     Actualizar:  desde el panel, en Settings
 
-  Guía: https://github.com/truobox/vps-apps/tree/main/apps/easypanel
+  Guía: https://github.com/truobox/vps-apps/blob/main/apps/easypanel/README.es.md
 
   Para borrar este mensaje: rm -f $(readlink -f "$0")
 EOM
+else
+cat <<EOM
+
+  EasyPanel is ready at: ${url:-<preparing...>}
+
+  Getting started
+    1. Open the address and create your user right away: the first account
+       to sign up becomes the administrator.
+    2. Your own domain? Create an A record to this server and assign it to
+       the panel under Settings; EasyPanel issues the HTTPS certificate itself.
+    3. Once the domain works, always use https. Port 3000 is published by
+       Docker, so ufw does not filter it.
+
+  Manage
+    Data:      /etc/easypanel
+    Services:  docker service ls
+    Logs:      docker service logs -f easypanel
+    Update:    from the panel, under Settings
+
+  Guide: https://github.com/truobox/vps-apps/tree/main/apps/easypanel
+
+  To remove this message: rm -f $(readlink -f "$0")
+EOM
+fi

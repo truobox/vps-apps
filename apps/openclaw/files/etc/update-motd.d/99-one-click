@@ -2,6 +2,7 @@
 # Configured as part of the Truobox 1-Click build.
 domain=$(grep '^DOMAIN=' /opt/openclaw/.env 2>/dev/null | cut -d= -f2-)
 token=$(grep '^GATEWAY_TOKEN=' /opt/openclaw/.env 2>/dev/null | cut -d= -f2-)
+if [ "$(cat /etc/truobox/lang 2>/dev/null)" = "es" ]; then
 cat <<EOM
 
   OpenClaw está listo en: https://${domain:-<preparando...>}
@@ -22,7 +23,33 @@ cat <<EOM
     Logs:             cd /opt/openclaw && docker compose logs -f openclaw-gateway
     Actualizar:       cd /opt/openclaw && docker compose pull && docker compose up -d
 
-  Guía: https://github.com/truobox/vps-apps/tree/main/apps/openclaw
+  Guía: https://github.com/truobox/vps-apps/blob/main/apps/openclaw/README.es.md
 
   Para borrar este mensaje: rm -f $(readlink -f "$0")
 EOM
+else
+cat <<EOM
+
+  OpenClaw is ready at: https://${domain:-<preparing...>}
+  Gateway token:        ${token:-<preparing...>}
+
+  Getting started
+    1. Connect your AI provider (Anthropic, OpenAI or OpenRouter):
+         openclaw-setup
+    2. Open the address, paste the token and click Connect. If the panel says
+       "pairing required", approve your browser with:
+         openclaw-pair
+    3. Your own domain? Create an A record to this server and run:
+         truobox-domain openclaw.yourdomain.com
+
+  Manage
+    OpenClaw CLI:  openclaw <command>   (e.g. openclaw status, openclaw tui)
+    Files:         /opt/openclaw  (docker-compose.yml, .env, Caddyfile)
+    Logs:          cd /opt/openclaw && docker compose logs -f openclaw-gateway
+    Update:        cd /opt/openclaw && docker compose pull && docker compose up -d
+
+  Guide: https://github.com/truobox/vps-apps/tree/main/apps/openclaw
+
+  To remove this message: rm -f $(readlink -f "$0")
+EOM
+fi

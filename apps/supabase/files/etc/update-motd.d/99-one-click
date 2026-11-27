@@ -1,6 +1,7 @@
 #!/bin/sh
 # Configured as part of the Truobox 1-Click build.
 domain=$(grep '^DOMAIN=' /opt/supabase/.env 2>/dev/null | cut -d= -f2-)
+if [ "$(cat /etc/truobox/lang 2>/dev/null)" = "es" ]; then
 cat <<EOM
 
   Supabase está listo en: https://${domain:-<preparando...>}
@@ -26,7 +27,38 @@ cat <<EOM
     Logs:        cd /opt/supabase && docker compose logs -f
     Actualizar:  cd /opt/supabase && sh update.sh && docker compose pull && docker compose up -d
 
-  Guía: https://github.com/truobox/vps-apps/tree/main/apps/supabase
+  Guía: https://github.com/truobox/vps-apps/blob/main/apps/supabase/README.es.md
 
   Para borrar este mensaje: rm -f $(readlink -f "$0")
 EOM
+else
+cat <<EOM
+
+  Supabase is ready at: https://${domain:-<preparing...>}
+
+  Getting started
+    1. Open the address: it is the Studio dashboard. Your username and password:
+         grep -E '^DASHBOARD_(USERNAME|PASSWORD)=' /opt/supabase/.env
+    2. The keys for your app (the project URL is https://${domain:-your-domain}):
+         grep -E '^(ANON_KEY|SERVICE_ROLE_KEY|SUPABASE_PUBLISHABLE_KEY|SUPABASE_SECRET_KEY)=' /opt/supabase/.env
+       ANON_KEY or SUPABASE_PUBLISHABLE_KEY go in the frontend.
+       SERVICE_ROLE_KEY and SUPABASE_SECRET_KEY bypass row level security (RLS):
+       use them only on your server, never in the frontend or a mobile app.
+    3. Your own domain? Create an A record to this server and run:
+         truobox-domain supabase.yourdomain.com
+    4. Keep a copy of /opt/supabase/.env: it holds all the keys.
+
+  Security
+    Supabase is used over HTTPS only (ports 80 and 443). The API (8000) and Postgres
+    (5432 and 6543) listen only on 127.0.0.1: do not open those ports.
+
+  Manage
+    Files:    /opt/supabase  (docker-compose.yml, docker-compose.override.yml, .env, Caddyfile)
+    Logs:     cd /opt/supabase && docker compose logs -f
+    Update:   cd /opt/supabase && sh update.sh && docker compose pull && docker compose up -d
+
+  Guide: https://github.com/truobox/vps-apps/tree/main/apps/supabase
+
+  To remove this message: rm -f $(readlink -f "$0")
+EOM
+fi
