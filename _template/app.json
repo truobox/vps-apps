@@ -1,0 +1,19 @@
+{
+  "slug": "myapp",
+  "name": "MyApp",
+  "version": "latest",
+  "baseImage": "ubuntu-24.04",
+  "commonScripts": ["010-docker.sh"],
+  "needsDomain": true,
+  "minRamMB": 1024,
+  "minDiskGB": 10,
+  "what": "qué es la app, en una frase",
+  "officialUrl": "https://example.com/",
+  "docsUrl": "https://example.com/docs/",
+  "installs": ["Docker y Docker Compose (si no están)", "MyApp", "Caddy como proxy con certificado HTTPS automático"],
+  "access": "https://tu-dominio",
+  "ports": "80 y 443",
+  "updates": "cd /opt/myapp && docker compose pull && docker compose up -d",
+  "faq": [["Pregunta", "Respuesta."]],
+  "keywords": ["instalar MyApp en VPS"]
+}

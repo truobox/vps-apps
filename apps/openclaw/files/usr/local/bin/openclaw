@@ -1,0 +1,14 @@
+#!/bin/bash
+# OpenClaw CLI on the host: runs `openclaw <args>` inside the gateway container, which already
+# has this server's gateway token, so commands like `openclaw devices list` or `openclaw tui`
+# work without extra flags.
+# Adapted from digitalocean/droplet-1-clicks (MIT).
+set -euo pipefail
+cd /opt/openclaw
+if ! docker compose ps --status running --services 2>/dev/null | grep -qx openclaw-gateway; then
+  echo "Error: OpenClaw no está corriendo. Inícialo con: cd /opt/openclaw && docker compose up -d" >&2
+  exit 1
+fi
+tty=()
+[ -t 0 ] && [ -t 1 ] || tty=(-T)
+exec docker compose exec "${tty[@]}" openclaw-gateway openclaw "$@"

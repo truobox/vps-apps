@@ -1,0 +1,17 @@
+#!/bin/bash
+# First boot (and end of the one-command install): this server's own secrets, domain and start.
+set -euo pipefail
+# shellcheck source=/dev/null
+. /usr/local/lib/truobox/lib.sh
+# shellcheck disable=SC2034 # read by save_app_state in lib.sh
+{ APP_NAME="MyApp"; APP_SLUG="myapp"; APP_DIR="/opt/myapp"; CADDY_UPSTREAM="myapp:8080"; }
+cd "$APP_DIR"
+
+DOMAIN=$(resolve_domain .env)
+env_put .env DOMAIN "$DOMAIN"
+env_keep .env TIMEZONE "${TIMEZONE:-$(server_tz)}"
+write_caddyfile Caddyfile "$DOMAIN" "$CADDY_UPSTREAM"
+docker compose up -d
+
+save_app_state
+release_ssh

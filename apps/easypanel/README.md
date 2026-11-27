@@ -1,44 +1,48 @@
-# Instalar EasyPanel en un VPS con un comando
+# Instalar EasyPanel en un VPS
 
-Instalador para poner **EasyPanel**, panel para desplegar apps en Docker con plantillas de un clic, en un VPS con Ubuntu o Debian. Está basado en la receta con la que Truobox instala EasyPanel en un clic en sus VPS.
+**EasyPanel**: panel para desplegar apps en Docker con plantillas de un clic. Esta es la receta con la que Truobox arma su VPS de EasyPanel en un clic, y la misma que puedes correr en cualquier VPS con Ubuntu o Debian.
 
-## Requisitos
+## Opción 1: VPS de Truobox con EasyPanel en un clic
 
-- VPS con Ubuntu 22.04 o posterior, o Debian 12 o posterior, con acceso root.
-- Al menos **2 GB de RAM** y **20 GB de disco** libres.
+Al crear tu VPS en [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=easypanel) eliges **EasyPanel** y el servidor arranca con la app instalada, sus claves propias y el certificado HTTPS. Al entrar por SSH ves cómo acceder.
+
+## Opción 2: en tu propio VPS, con un comando
+
+Requisitos:
+
+- Ubuntu 24.04 (o Debian 12 / Ubuntu 22.04 en adelante), con acceso root.
+- Al menos **2 GB de RAM** y **20 GB** libres en disco.
 - Puertos 80, 443 y 3000 abiertos.
 
-## Instalación
-
-Conéctate al VPS por SSH y corre:
-
 ```bash
-curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/apps/easypanel/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh | sudo bash -s -- easypanel
 ```
 
-Si prefieres revisarlo antes de correrlo (es buena práctica):
+Si prefieres revisar el script antes de correrlo (es buena práctica):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/apps/easypanel/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh -o install.sh
 less install.sh
-sudo bash install.sh
+sudo bash install.sh easypanel
 ```
 
 ## Qué instala
 
 - Docker (si no está)
-- EasyPanel con su contenedor oficial de instalación (trae su propio proxy y certificados)
+- EasyPanel con su contenedor oficial de instalación, que activa Docker Swarm y trae su propio proxy (Traefik) con certificados HTTPS
 
-Todo queda en `/opt/easypanel`. Las contraseñas y claves se generan al azar en el primer arranque y se guardan en `/opt/easypanel/.env` (solo las puede leer root). Correr el instalador de nuevo no las cambia.
+Las contraseñas y claves se generan **en cada servidor** la primera vez que arranca; ninguna viene en la imagen ni de ejemplo. Correr el instalador de nuevo no las cambia.
 
 ## Acceso
 
 http://IP-del-VPS:3000 (después le asignas un dominio con HTTPS desde Settings)
 
+Los datos de acceso también aparecen al conectarte por SSH.
+
 ## Actualizar
 
 ```
-Desde el propio panel de EasyPanel.
+Desde el propio panel de EasyPanel, en Settings.
 ```
 
 ## Preguntas frecuentes
@@ -46,17 +50,30 @@ Desde el propio panel de EasyPanel.
 **¿Necesito un VPS limpio?**
 Sí: EasyPanel necesita los puertos 80 y 443 libres. El instalador se detiene si ya están en uso.
 
+**¿Quién es el administrador?**
+La primera cuenta que se crea en http://IP-del-VPS:3000. Entra y créala apenas el servidor esté listo.
+
+**¿Cómo uso mi dominio?**
+Crea un registro A hacia el VPS y asígnalo al panel en Settings; EasyPanel emite el certificado HTTPS. Cada app que despliegues puede tener su propio dominio.
+
+**¿Puedo cerrar el puerto 3000 con ufw?**
+No sirve: Docker publica el puerto por fuera de ufw. Con el dominio del panel funcionando, entra siempre por HTTPS.
+
 **¿Es gratis?**
 EasyPanel tiene un plan gratuito con límites y planes pagos; revisa las condiciones en su sitio.
 
-## EasyPanel ya instalado, sin administrar nada
+## Cómo está hecha
 
-En [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=easypanel) eliges EasyPanel al crear el VPS y queda instalado en un clic: VPS KVM con disco NVMe, IPv4 dedicada, tráfico ilimitado y soporte en español. [Ver planes VPS](https://www.truobox.com/vps-barato/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=easypanel).
+| Carpeta | Qué hace |
+|---|---|
+| [`scripts/`](scripts/) | Se corre al armar la imagen: instala EasyPanel y descarga lo necesario. Sin claves. |
+| [`files/`](files/) | Archivos que se copian al servidor tal cual (configuración, mensaje de bienvenida). |
+| [`files/var/lib/cloud/scripts/per-instance/001_onboot`](files/var/lib/cloud/scripts/per-instance/001_onboot) | Primer arranque de cada servidor: genera sus claves y deja la app funcionando. |
 
 ---
 
 Documentación oficial de EasyPanel: https://easypanel.io/docs
 
-Otros instaladores: [n8n](../n8n/) · [Coolify](../coolify/) · [WordPress](../wordpress/) · [Portainer](../portainer/) · [Supabase](../supabase/) · [CyberPanel](../cyberpanel/) · [OpenClaw](../openclaw/) · [Servidor de Minecraft](../minecraft/)
+Otras apps: [n8n](../n8n/) · [Coolify](../coolify/) · [WordPress](../wordpress/) · [Supabase](../supabase/) · [Portainer](../portainer/) · [OpenClaw](../openclaw/) · [CyberPanel](../cyberpanel/) · [Servidor de Minecraft](../minecraft/)
 
 <sub>instalar EasyPanel en VPS · EasyPanel Ubuntu · panel Docker para VPS</sub>

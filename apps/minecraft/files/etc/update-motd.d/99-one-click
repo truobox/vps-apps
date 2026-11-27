@@ -1,0 +1,30 @@
+#!/bin/sh
+# Configured as part of the Truobox 1-Click build.
+ip=$(cat /opt/minecraft/.public-ip 2>/dev/null)
+[ -n "$ip" ] || ip=$(hostname -I 2>/dev/null | awk '{print $1}')
+type=$(grep '^SERVER_TYPE=' /opt/minecraft/.env 2>/dev/null | cut -d= -f2-)
+version=$(grep '^MC_VERSION=' /opt/minecraft/.env 2>/dev/null | cut -d= -f2-)
+memory=$(grep '^MEMORY=' /opt/minecraft/.env 2>/dev/null | cut -d= -f2-)
+cat <<EOM
+
+  Tu servidor de Minecraft (${type:-PAPER} ${version:-LATEST}, ${memory:-?} de memoria) está en:
+    ${ip:-<preparando...>}:25565
+
+  Primeros pasos
+    1. En Minecraft Java Edition: Multijugador > Agregar servidor, con la dirección de arriba.
+       El primer arranque tarda unos minutos mientras descarga el servidor y genera el mundo.
+    2. Abre la consola para dar órdenes (op, whitelist, say...); sal con Ctrl+C:
+         cd /opt/minecraft && docker compose exec minecraft rcon-cli
+    3. Para cambiar tipo, versión, jugadores o memoria, edita /opt/minecraft/.env y corre:
+         cd /opt/minecraft && docker compose up -d
+
+  Administrar
+    Archivos:    /opt/minecraft  (docker-compose.yml, .env, data/ con el mundo)
+    Logs:        cd /opt/minecraft && docker compose logs -f minecraft
+    Actualizar:  cd /opt/minecraft && docker compose pull && docker compose up -d
+    Respaldo:    cd /opt/minecraft && docker compose stop && tar czf /root/minecraft-\$(date +%F).tar.gz data && docker compose start
+
+  Guía: https://github.com/truobox/vps-apps/tree/main/apps/minecraft
+
+  Para borrar este mensaje: rm -f $(readlink -f "$0")
+EOM

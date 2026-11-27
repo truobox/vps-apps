@@ -1,0 +1,78 @@
+name: wordpress
+
+# Settings shared by the site and by WP-CLI (both read the same wp-config.php).
+x-wordpress-env: &wordpress-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_USER: wordpress
+  WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+  WORDPRESS_DB_NAME: wordpress
+  # Evaluated by wp-config.php on every request: Caddy terminates TLS, and the site URL
+  # follows DOMAIN, so `truobox-domain` moves WordPress to a new domain without touching the DB.
+  WORDPRESS_CONFIG_EXTRA: |
+    if (isset($$_SERVER['HTTP_X_FORWARDED_PROTO']) && $$_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') { $$_SERVER['HTTPS'] = 'on'; }
+    define('WP_HOME', 'https://${DOMAIN}');
+    define('WP_SITEURL', 'https://${DOMAIN}');
+    define('DISALLOW_FILE_EDIT', true);
+
+services:
+  caddy:
+    image: caddy:2
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - wordpress
+
+  wordpress:
+    image: wordpress:latest
+    restart: always
+    environment: *wordpress-env
+    volumes:
+      - ./html:/var/www/html
+      - ./config/php.ini:/usr/local/etc/php/conf.d/zz-truobox.ini:ro
+      - ./config/apache-hardening.conf:/etc/apache2/conf-enabled/zz-truobox-hardening.conf:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.4
+    restart: always
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # On demand only: docker compose run --rm cli wp plugin list
+  cli:
+    image: wordpress:cli
+    profiles: ["cli"]
+    user: "33:33"
+    environment:
+      <<: *wordpress-env
+      HOME: /tmp
+    volumes:
+      - ./html:/var/www/html
+    depends_on:
+      - db
+
+volumes:
+  caddy_data:
+  caddy_config:
+  db_data:

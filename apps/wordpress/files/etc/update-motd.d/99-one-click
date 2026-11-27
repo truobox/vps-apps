@@ -1,0 +1,28 @@
+#!/bin/sh
+# Configured as part of the Truobox 1-Click build.
+domain=$(grep '^DOMAIN=' /opt/wordpress/.env 2>/dev/null | cut -d= -f2-)
+cat <<EOM
+
+  WordPress está listo en: https://${domain:-<preparando...>}
+
+  Primeros pasos
+    1. Abre la dirección y completa el asistente: idioma, título del sitio y
+       usuario administrador.
+    2. ¿Tu propio dominio? Crea un registro A hacia este servidor y corre:
+         truobox-domain www.tudominio.com
+       WordPress pasa a la nueva dirección sin tocar nada más.
+    3. Guarda una copia de /opt/wordpress/.env: tiene las claves de la base
+       de datos.
+
+  Administrar (primero: cd /opt/wordpress)
+    Archivos:    html/  (temas, plugins y uploads en wp-content), .env, Caddyfile
+    Logs:        docker compose logs -f wordpress
+    WP-CLI:      docker compose run --rm cli wp plugin list
+    Respaldo DB: docker compose exec -T db sh -c 'mariadb-dump -uwordpress -p"\$MARIADB_PASSWORD" wordpress' > respaldo.sql
+    Actualizar:  WordPress, temas y plugins desde el escritorio (wp-admin);
+                 PHP, servidor web y base de datos: docker compose pull && docker compose up -d
+
+  Guía: https://github.com/truobox/vps-apps/tree/main/apps/wordpress
+
+  Para borrar este mensaje: rm -f $(readlink -f "$0")
+EOM

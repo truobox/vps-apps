@@ -1,43 +1,50 @@
-# Instalar Coolify en un VPS con un comando
+# Instalar Coolify en un VPS
 
-Instalador para poner **Coolify**, plataforma para desplegar apps, bases de datos y servicios desde Git (alternativa self-hosted a Heroku, Vercel y Netlify), en un VPS con Ubuntu o Debian. Está basado en la receta con la que Truobox instala Coolify en un clic en sus VPS.
+**Coolify**: plataforma para desplegar apps, bases de datos y servicios desde Git (alternativa self-hosted a Heroku, Vercel y Netlify). Esta es la receta con la que Truobox arma su VPS de Coolify en un clic, y la misma que puedes correr en cualquier VPS con Ubuntu o Debian.
 
-## Requisitos
+## Opción 1: VPS de Truobox con Coolify en un clic
 
-- VPS con Ubuntu 22.04 o posterior, o Debian 12 o posterior, con acceso root.
-- Al menos **2 GB de RAM** y **30 GB de disco** libres.
-- Puertos 80, 443, 8000, 6001 y 6002 abiertos.
+Al crear tu VPS en [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=coolify) eliges **Coolify** y el servidor arranca con la app instalada, sus claves propias y el certificado HTTPS. Al entrar por SSH ves cómo acceder.
 
-## Instalación
+## Opción 2: en tu propio VPS, con un comando
 
-Conéctate al VPS por SSH y corre:
+Requisitos:
+
+- Ubuntu 24.04 (o Debian 12 / Ubuntu 22.04 en adelante), con acceso root.
+- Al menos **2 GB de RAM** y **30 GB** libres en disco.
+- Puertos 80 y 443 (TCP, y UDP para HTTP/3), 8000, 6001 y 6002 abiertos.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/apps/coolify/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh | sudo bash -s -- coolify
 ```
 
-Si prefieres revisarlo antes de correrlo (es buena práctica):
+Si prefieres revisar el script antes de correrlo (es buena práctica):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/apps/coolify/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh -o install.sh
 less install.sh
-sudo bash install.sh
+sudo bash install.sh coolify
 ```
 
 ## Qué instala
 
-- Coolify con su instalador oficial (incluye Docker, su proxy y certificados)
+- Docker y Docker Compose (si no están)
+- Coolify con su instalador oficial, con secretos y llave SSH propios de tu servidor
+- Una cuenta de administrador ya creada, para que nadie tome la página de registro antes que tú
+- El acceso SSH de Coolify a este mismo servidor, listo para desplegar aquí
 
-Todo queda en `/opt/coolify`. Las contraseñas y claves se generan al azar en el primer arranque y se guardan en `/opt/coolify/.env` (solo las puede leer root). Correr el instalador de nuevo no las cambia.
+Las contraseñas y claves se generan **en cada servidor** la primera vez que arranca; ninguna viene en la imagen ni de ejemplo. Correr el instalador de nuevo no las cambia.
 
 ## Acceso
 
-http://IP-del-VPS:8000 (después le asignas un dominio con HTTPS desde Settings)
+http://IP-del-VPS:8000 (usuario y contraseña en /root/coolify-admin.txt; después le asignas un dominio con HTTPS desde Settings)
+
+Los datos de acceso también aparecen al conectarte por SSH.
 
 ## Actualizar
 
 ```
-Desde el propio panel de Coolify (Settings > Update).
+Desde el panel de Coolify (Settings > Update) o con `truobox-coolify update`.
 ```
 
 ## Preguntas frecuentes
@@ -48,17 +55,27 @@ Los dos despliegan apps en Docker con interfaz web. Coolify es open source compl
 **¿Necesito un VPS limpio?**
 Sí: Coolify usa los puertos 80 y 443 para su proxy. Instálalo en un VPS sin otro servidor web.
 
+**¿Dónde están el usuario y la contraseña?**
+En `/root/coolify-admin.txt`. La cuenta se crea al instalar, así la página de registro nunca queda abierta. Cambia el correo y la contraseña en tu perfil al entrar.
+
+**Coolify dice que este servidor no está disponible**
+Corre `truobox-coolify repair-ssh`: vuelve a autorizar la llave con la que Coolify entra como root, usa el puerto SSH real del servidor y prueba la conexión.
+
 **¿Qué es el ajuste del instalador?**
 Desde Coolify 4.6.0 el instalador oficial puede elegir una versión de imagen auxiliar que no existe. El script la fija en `latest`; si el instalador ya viene corregido, el ajuste no hace nada.
 
-## Coolify ya instalado, sin administrar nada
+## Cómo está hecha
 
-En [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=coolify) eliges Coolify al crear el VPS y queda instalado en un clic: VPS KVM con disco NVMe, IPv4 dedicada, tráfico ilimitado y soporte en español. [Ver planes VPS](https://www.truobox.com/vps-barato/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=coolify).
+| Carpeta | Qué hace |
+|---|---|
+| [`scripts/`](scripts/) | Se corre al armar la imagen: instala Coolify y descarga lo necesario. Sin claves. |
+| [`files/`](files/) | Archivos que se copian al servidor tal cual (configuración, mensaje de bienvenida). |
+| [`files/var/lib/cloud/scripts/per-instance/001_onboot`](files/var/lib/cloud/scripts/per-instance/001_onboot) | Primer arranque de cada servidor: genera sus claves y deja la app funcionando. |
 
 ---
 
 Documentación oficial de Coolify: https://coolify.io/docs/
 
-Otros instaladores: [n8n](../n8n/) · [WordPress](../wordpress/) · [Portainer](../portainer/) · [Supabase](../supabase/) · [EasyPanel](../easypanel/) · [CyberPanel](../cyberpanel/) · [OpenClaw](../openclaw/) · [Servidor de Minecraft](../minecraft/)
+Otras apps: [n8n](../n8n/) · [WordPress](../wordpress/) · [Supabase](../supabase/) · [Portainer](../portainer/) · [OpenClaw](../openclaw/) · [EasyPanel](../easypanel/) · [CyberPanel](../cyberpanel/) · [Servidor de Minecraft](../minecraft/)
 
 <sub>instalar Coolify en VPS · Coolify self hosted · alternativa a Vercel self hosted · Coolify Ubuntu</sub>

@@ -1,0 +1,17 @@
+#!/bin/bash
+# Adapted from digitalocean/droplet-1-clicks (MIT).
+# First boot (and end of the one-command install): Coolify with this server's own secrets,
+# administrator account and SSH key, installed by the official installer.
+# shellcheck disable=SC2034 # APP_* are read by save_app_state
+set -euo pipefail
+# shellcheck source=/dev/null
+. /usr/local/lib/truobox/lib.sh
+APP_NAME="Coolify"; APP_SLUG="coolify"; APP_DIR="/data/coolify/source"
+
+# The installer downloads from the internet now: root must get its shell back even if it fails.
+trap release_ssh EXIT
+save_app_state
+
+/usr/local/bin/truobox-coolify install
+/usr/local/bin/truobox-coolify repair-ssh \
+  || warn "Coolify quedó instalado, pero todavía no puede entrar por SSH a este servidor. Repáralo con: truobox-coolify repair-ssh"

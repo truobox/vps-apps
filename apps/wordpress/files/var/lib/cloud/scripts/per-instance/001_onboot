@@ -1,0 +1,22 @@
+#!/bin/bash
+# First boot (and end of the one-command install): this server's own secrets, domain and start.
+set -euo pipefail
+# shellcheck source=/dev/null
+. /usr/local/lib/truobox/lib.sh
+# shellcheck disable=SC2034 # read by save_app_state (lib.sh)
+APP_NAME="WordPress" APP_SLUG="wordpress" APP_DIR="/opt/wordpress" CADDY_UPSTREAM="wordpress:80"
+cd "$APP_DIR"
+
+DOMAIN=$(resolve_domain .env)
+env_put .env DOMAIN "$DOMAIN"
+# MariaDB only reads these when it creates the database: they must never change afterwards.
+env_keep .env DB_PASSWORD "$(random_secret 24)"
+env_keep .env DB_ROOT_PASSWORD "$(random_secret 24)"
+write_caddyfile Caddyfile "$DOMAIN" "$CADDY_UPSTREAM"
+# Site files on the host (uid 33 = www-data on Debian/Ubuntu and in the container), easy to reach by SFTP.
+install -d -o 33 -g 33 -m 755 html
+# Waits for MariaDB to be healthy before starting WordPress (depends_on in the compose file).
+docker compose up -d
+
+save_app_state
+release_ssh

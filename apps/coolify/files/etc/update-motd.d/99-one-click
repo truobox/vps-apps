@@ -1,0 +1,49 @@
+#!/bin/sh
+# Configured as part of the Truobox 1-Click build.
+admin=/root/coolify-admin.txt
+url=$(grep '^COOLIFY_URL=' "$admin" 2>/dev/null | cut -d= -f2-)
+email=$(grep '^COOLIFY_ADMIN_EMAIL=' "$admin" 2>/dev/null | cut -d= -f2-)
+[ -n "$url" ] || url="http://$(hostname -I 2>/dev/null | awk '{print $1}'):8000"
+
+if docker inspect -f '{{.State.Running}}' coolify 2>/dev/null | grep -q true; then
+  status="Coolify está listo en: $url"
+else
+  status="Coolify no está corriendo todavía. Si el servidor acaba de crearse, espera
+  unos minutos; si no, instálalo de nuevo con: truobox-coolify install"
+fi
+
+cat <<EOM
+
+  $status
+
+  Primeros pasos
+EOM
+if [ -n "$email" ]; then
+cat <<EOM
+    1. Entra con la cuenta de administrador creada para este servidor:
+         Correo:      $email
+         Contraseña:  la ves con  cat $admin
+       Cambia el correo y la contraseña en tu perfil de Coolify al entrar.
+EOM
+else
+cat <<EOM
+    1. Entra a la dirección de arriba con tu cuenta de Coolify.
+EOM
+fi
+cat <<EOM
+    2. ¿Tu propio dominio? Crea un registro A hacia este servidor y ponlo en
+       Coolify, Settings > Instance's Domain (el HTTPS se activa solo).
+    3. Guarda una copia de /data/coolify/source/.env fuera del servidor: sin
+       APP_KEY no se pueden leer los secretos que Coolify guardó.
+
+  Administrar
+    Archivos:    /data/coolify  (source/.env, applications, databases, backups)
+    Logs:        docker logs -f coolify
+    Actualizar:  desde el panel (Settings > Update) o con  truobox-coolify update
+    SSH:         si Coolify marca este servidor como no disponible, corre
+                 truobox-coolify repair-ssh
+
+  Guía: https://github.com/truobox/vps-apps/tree/main/apps/coolify
+
+  Para borrar este mensaje: rm -f $(readlink -f "$0")
+EOM

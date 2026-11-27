@@ -1,0 +1,80 @@
+#!/bin/bash
+# Connects OpenClaw to your AI provider: asks for the API key and sets the provider's default model.
+#   openclaw-setup                      # interactive menu
+#   openclaw-setup anthropic|openai|openrouter   # the key is asked for, or read from AI_API_KEY
+#   openclaw-setup otro                 # OpenClaw's own model wizard (other providers, subscriptions)
+# Uses OpenClaw's non-interactive onboarding (the gateway is stopped for a few seconds while it
+# runs). The key is passed through the environment, never on the command line, and is stored in
+# OpenClaw's credential store. Re-running replaces the key; the gateway token and settings stay.
+# Adapted from digitalocean/droplet-1-clicks (MIT).
+set -euo pipefail
+# shellcheck source=/dev/null
+. /usr/local/lib/truobox/lib.sh
+[ "$(id -u)" -eq 0 ] || die "corre el comando como root."
+cd /opt/openclaw
+
+choice="${1:-}"
+if [ -z "$choice" ]; then
+  [ -t 0 ] || die "uso: openclaw-setup anthropic|openai|openrouter|otro"
+  cat <<'EOM'
+
+  ¿Qué proveedor de IA vas a usar con OpenClaw?
+    1) Anthropic (Claude)    llave en https://console.anthropic.com/settings/keys
+    2) OpenAI                llave en https://platform.openai.com/api-keys
+    3) OpenRouter            llave en https://openrouter.ai/keys (muchos modelos con una sola llave)
+    4) Otro proveedor o suscripción (asistente de OpenClaw)
+
+EOM
+  read -r -p "Elige 1-4: " n
+  case "$n" in 1) choice=anthropic ;; 2) choice=openai ;; 3) choice=openrouter ;; 4) choice=otro ;; *) die "opción no válida." ;; esac
+fi
+
+case "$choice" in
+  anthropic)  auth=apiKey;             var=ANTHROPIC_API_KEY;  label="Anthropic" ;;
+  openai)     auth=openai-api-key;     var=OPENAI_API_KEY;     label="OpenAI" ;;
+  openrouter) auth=openrouter-api-key; var=OPENROUTER_API_KEY; label="OpenRouter" ;;
+  otro|other) auth="";                 var="";                 label="" ;;
+  *) die "proveedor desconocido: $choice (usa anthropic, openai, openrouter u otro)." ;;
+esac
+
+key=""
+if [ -n "$var" ]; then
+  key="${AI_API_KEY:-}"
+  if [ -z "$key" ]; then
+    [ -t 0 ] || die "falta la llave: pásala en AI_API_KEY o corre el comando en una terminal."
+    read -r -s -p "Pega tu llave de $label (no se muestra): " key; echo
+  fi
+  key=$(printf '%s' "$key" | tr -d '[:space:]')
+  [ -n "$key" ] || die "la llave está vacía."
+fi
+
+# Onboarding writes OpenClaw's state, which belongs to a single gateway at a time.
+info "Deteniendo OpenClaw un momento"
+docker compose stop openclaw-gateway >/dev/null 2>&1
+trap 'docker compose up -d >/dev/null 2>&1 || true' EXIT
+
+run_cli() { docker compose run --rm --no-deps "$@"; }
+if [ -n "$var" ]; then
+  info "Guardando la llave de $label"
+  export "$var=$key"
+  if ! out=$(run_cli -T -e "$var" --entrypoint node openclaw-gateway dist/index.js onboard       --non-interactive --accept-risk --mode local       --auth-choice "$auth" --secret-input-mode plaintext       --gateway-auth token --gateway-token-ref-env OPENCLAW_GATEWAY_TOKEN       --gateway-bind lan --gateway-port 18789       --skip-channels --skip-skills --skip-search --skip-hooks --skip-health --skip-ui       --no-install-daemon 2>&1); then
+    printf '%s
+' "$out" | tail -15 >&2
+    die "OpenClaw no aceptó la configuración; revisa la llave e intenta de nuevo."
+  fi
+  unset "$var" key
+else
+  [ -t 0 ] || die "el asistente de OpenClaw necesita una terminal interactiva."
+  run_cli --entrypoint node openclaw-gateway dist/index.js configure --section model
+fi
+
+trap - EXIT
+info "Iniciando OpenClaw (tarda alrededor de un minuto)"
+docker compose up -d >/dev/null 2>&1
+cid=$(docker compose ps -q openclaw-gateway)
+for _ in $(seq 1 60); do
+  [ "$(docker inspect -f '{{.State.Health.Status}}' "$cid" 2>/dev/null)" = healthy ] && break
+  sleep 3
+done
+model=$(docker compose exec -T openclaw-gateway node -e   'try{const c=require("/home/node/.openclaw/openclaw.json");console.log(((c.agents||{}).defaults||{}).model?.primary||"")}catch{}' 2>/dev/null || true)
+info "Listo.${model:+ Modelo predeterminado: $model.} Puedes cambiarlo desde el panel o con: openclaw models set <modelo>"

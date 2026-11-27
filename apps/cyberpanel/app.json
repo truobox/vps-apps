@@ -1,0 +1,51 @@
+{
+  "slug": "cyberpanel",
+  "name": "CyberPanel",
+  "version": "latest",
+  "baseImage": "ubuntu-24.04",
+  "commonScripts": [],
+  "needsDomain": false,
+  "minRamMB": 2048,
+  "minDiskGB": 20,
+  "what": "panel de hosting gratuito con OpenLiteSpeed para sitios, correo, DNS y bases de datos",
+  "officialUrl": "https://cyberpanel.net/",
+  "docsUrl": "https://cyberpanel.net/KnowledgeBase/",
+  "supportedOs": "Ubuntu 20.04, 22.04, 24.04 y 26.04 (x86_64); CyberPanel también soporta AlmaLinux 8, 9 y 10, que este instalador no cubre",
+  "installs": [
+    "CyberPanel con OpenLiteSpeed, MariaDB, Postfix, Dovecot, PowerDNS y Pure-FTPd, con su instalador oficial",
+    "Memcached y Redis con sus extensiones de PHP",
+    "Contraseña de administrador generada al azar en cada servidor, guardada en un archivo que solo lee root",
+    "firewalld como firewall (CyberPanel reemplaza a ufw)"
+  ],
+  "access": "https://IP-del-VPS:8090 (usuario admin, contraseña en /etc/cyberpanel/adminPass)",
+  "ports": "80, 443 y 8090; 7080 (WebAdmin de OpenLiteSpeed); correo 25, 465, 587, 110, 143, 993 y 995; FTP 21 y 40110-40210; DNS 53",
+  "updates": "sh <(curl -fsSL https://raw.githubusercontent.com/usmannasir/cyberpanel/stable/preUpgrade.sh)",
+  "faq": [
+    [
+      "¿Qué sistema operativo necesito?",
+      "Un VPS limpio con Ubuntu 20.04, 22.04, 24.04 o 26.04 de 64 bits (x86_64). La imagen de Truobox usa Ubuntu 24.04. No lo instales sobre un servidor que ya tenga otro panel, Docker o un servidor web."
+    ],
+    [
+      "¿Cuánto tarda?",
+      "Entre 10 y 20 minutos: el instalador oficial corre en el primer arranque de tu servidor. Mientras tanto el acceso SSH espera; al entrar, el mensaje de bienvenida te dice si terminó."
+    ],
+    [
+      "¿Dónde está la contraseña de admin?",
+      "Se genera al azar en cada servidor y queda en `/etc/cyberpanel/adminPass`, que solo puede leer root. Para cambiarla: `adminPass 'tu-nueva-contraseña'`."
+    ],
+    [
+      "¿Por qué el navegador avisa del certificado?",
+      "El panel en el puerto 8090 usa un certificado autofirmado hasta que le asignas un dominio desde SSL > Hostname SSL."
+    ],
+    [
+      "¿CyberPanel o cPanel?",
+      "CyberPanel es gratis y usa OpenLiteSpeed; cPanel tiene licencia paga y más ecosistema. Para pocos sitios propios, CyberPanel alcanza."
+    ]
+  ],
+  "keywords": [
+    "instalar CyberPanel en VPS",
+    "CyberPanel OpenLiteSpeed",
+    "panel de hosting gratis VPS",
+    "alternativa a cPanel gratis"
+  ]
+}

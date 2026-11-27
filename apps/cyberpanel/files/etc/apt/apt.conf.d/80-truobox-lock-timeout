@@ -1,0 +1,3 @@
+// Truobox: on first boot CyberPanel's installer runs apt while Ubuntu's own daily update may
+// hold the lock. Wait for it instead of failing the installation.
+DPkg::Lock::Timeout "600";

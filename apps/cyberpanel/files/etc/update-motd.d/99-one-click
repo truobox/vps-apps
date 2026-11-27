@@ -1,0 +1,52 @@
+#!/bin/sh
+# Configured as part of the Truobox 1-Click build.
+status=$(grep '^INSTALL_STATUS=' /opt/cyberpanel/.env 2>/dev/null | cut -d= -f2-)
+ip=$(cat /var/lib/truobox/public_ip 2>/dev/null)
+[ -n "$ip" ] || ip=$(hostname -I 2>/dev/null | awk '{print $1}')
+
+case "$status" in
+  ready) ;;
+  failed)
+    cat <<EOM
+
+  La instalación de CyberPanel no terminó bien.
+    Revisa el registro:  tail -n 50 /var/log/truobox-cyberpanel-install.log
+    CyberPanel necesita un VPS limpio: lo más rápido es reinstalar el VPS
+    con esta app y empezar de nuevo.
+
+  Guía: https://github.com/truobox/vps-apps/tree/main/apps/cyberpanel
+EOM
+    exit 0 ;;
+  *)
+    cat <<EOM
+
+  CyberPanel se está instalando (tarda entre 10 y 20 minutos).
+    Sigue el avance:  tail -f /var/log/truobox-cyberpanel-install.log
+
+  Guía: https://github.com/truobox/vps-apps/tree/main/apps/cyberpanel
+EOM
+    exit 0 ;;
+esac
+
+cat <<EOM
+
+  CyberPanel está listo en: https://${ip}:8090
+
+  Primeros pasos
+    1. Entra con el usuario admin. La contraseña se generó solo para este
+       servidor:  cat /etc/cyberpanel/adminPass
+    2. El navegador avisará del certificado: es autofirmado hasta que le
+       asignes un dominio al panel (SSL > Hostname SSL).
+    3. Cambia la contraseña cuando quieras:  adminPass 'tu-nueva-contraseña'
+
+  Administrar
+    Datos:       /usr/local/CyberCP, sitios en /home
+    Firewall:    firewalld (CyberPanel reemplaza a ufw), también desde el panel
+    WebAdmin:    https://${ip}:7080 (usuario admin, contraseña en
+                 /etc/cyberpanel/webadmin_passwd)
+    Actualizar:  sh <(curl -fsSL https://raw.githubusercontent.com/usmannasir/cyberpanel/stable/preUpgrade.sh)
+
+  Guía: https://github.com/truobox/vps-apps/tree/main/apps/cyberpanel
+
+  Para borrar este mensaje: rm -f $(readlink -f "$0")
+EOM

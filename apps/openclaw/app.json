@@ -1,0 +1,52 @@
+{
+  "slug": "openclaw",
+  "name": "OpenClaw",
+  "version": "latest",
+  "baseImage": "ubuntu-24.04",
+  "commonScripts": [
+    "010-docker.sh"
+  ],
+  "needsDomain": true,
+  "minRamMB": 2048,
+  "minDiskGB": 15,
+  "what": "asistente de IA personal que corre en tu propio servidor y se conecta a tus canales",
+  "officialUrl": "https://openclaw.ai/",
+  "docsUrl": "https://docs.openclaw.ai/install/docker",
+  "installs": [
+    "Docker y Docker Compose (si no están)",
+    "El gateway de OpenClaw (imagen oficial) con un token de acceso propio de tu servidor",
+    "Caddy como proxy con certificado HTTPS automático",
+    "Comandos `openclaw`, `openclaw-setup` (llave de IA) y `openclaw-pair` (vincular tu navegador)"
+  ],
+  "access": "https://tu-dominio (con el token del gateway que aparece al entrar por SSH)",
+  "ports": "80 y 443",
+  "updates": "cd /opt/openclaw && docker compose pull && docker compose up -d",
+  "faq": [
+    [
+      "¿Cómo agrego mi llave de IA?",
+      "Entra por SSH y corre `openclaw-setup`: eliges Anthropic, OpenAI u OpenRouter, pegas la llave y queda configurado el modelo predeterminado del proveedor. La opción «Otro» abre el asistente de OpenClaw para el resto de proveedores y suscripciones."
+    ],
+    [
+      "El panel dice «pairing required», ¿qué hago?",
+      "Es normal la primera vez que entras desde un navegador nuevo. Deja el panel abierto y corre `openclaw-pair` por SSH para aprobarlo."
+    ],
+    [
+      "¿Dónde está el token del gateway?",
+      "En `/opt/openclaw/.env` (`GATEWAY_TOKEN`) y en el mensaje que ves al entrar por SSH. Es único para tu servidor y se conserva aunque vuelvas a correr el instalador."
+    ],
+    [
+      "¿Puedo usar los comandos de OpenClaw?",
+      "Sí. `openclaw <comando>` corre la CLI dentro del contenedor con tu token, por ejemplo `openclaw status`, `openclaw channels add` u `openclaw tui`."
+    ],
+    [
+      "¿Qué pasa al actualizar?",
+      "Al arrancar la imagen nueva, OpenClaw revisa y migra sus datos solo. Tu configuración, la llave de IA y el token se conservan en los volúmenes de Docker."
+    ]
+  ],
+  "keywords": [
+    "instalar OpenClaw en VPS",
+    "OpenClaw self hosted",
+    "OpenClaw docker",
+    "asistente IA self hosted"
+  ]
+}

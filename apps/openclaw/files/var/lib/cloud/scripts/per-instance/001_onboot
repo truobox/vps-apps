@@ -1,0 +1,21 @@
+#!/bin/bash
+# shellcheck disable=SC2034  # APP_* are read by save_app_state in lib.sh
+# First boot (and end of the one-command install): this server's own gateway token, domain and start.
+# The domain and trusted proxy are merged into openclaw.json by the openclaw-init service on every
+# `docker compose up`, so re-running keeps the token and the user's OpenClaw settings.
+# Adapted from digitalocean/droplet-1-clicks (MIT).
+set -euo pipefail
+# shellcheck source=/dev/null
+. /usr/local/lib/truobox/lib.sh
+APP_NAME="OpenClaw"; APP_SLUG="openclaw"; APP_DIR="/opt/openclaw"; CADDY_UPSTREAM="openclaw-gateway:18789"
+cd "$APP_DIR"
+
+DOMAIN=$(resolve_domain .env)
+env_put .env DOMAIN "$DOMAIN"
+env_keep .env TIMEZONE "${TIMEZONE:-$(server_tz)}"
+env_keep .env GATEWAY_TOKEN "$(random_secret 32)"
+write_caddyfile Caddyfile "$DOMAIN" "$CADDY_UPSTREAM"
+docker compose up -d
+
+save_app_state
+release_ssh

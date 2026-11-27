@@ -1,0 +1,28 @@
+#!/bin/sh
+# Configured as part of the Truobox 1-Click build.
+domain=$(grep '^DOMAIN=' /opt/openclaw/.env 2>/dev/null | cut -d= -f2-)
+token=$(grep '^GATEWAY_TOKEN=' /opt/openclaw/.env 2>/dev/null | cut -d= -f2-)
+cat <<EOM
+
+  OpenClaw está listo en: https://${domain:-<preparando...>}
+  Token del gateway:      ${token:-<preparando...>}
+
+  Primeros pasos
+    1. Conecta tu proveedor de IA (Anthropic, OpenAI u OpenRouter):
+         openclaw-setup
+    2. Abre la dirección, pega el token y pulsa Conectar. Si el panel dice
+       "pairing required", aprueba tu navegador con:
+         openclaw-pair
+    3. ¿Tu propio dominio? Crea un registro A hacia este servidor y corre:
+         truobox-domain openclaw.tudominio.com
+
+  Administrar
+    CLI de OpenClaw:  openclaw <comando>   (ej. openclaw status, openclaw tui)
+    Archivos:         /opt/openclaw  (docker-compose.yml, .env, Caddyfile)
+    Logs:             cd /opt/openclaw && docker compose logs -f openclaw-gateway
+    Actualizar:       cd /opt/openclaw && docker compose pull && docker compose up -d
+
+  Guía: https://github.com/truobox/vps-apps/tree/main/apps/openclaw
+
+  Para borrar este mensaje: rm -f $(readlink -f "$0")
+EOM

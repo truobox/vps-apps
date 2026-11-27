@@ -1,0 +1,7 @@
+#!/bin/sh
+# Truobox header, shown before each app's 99-one-click message.
+cat <<'EOM'
+--------------------------------------------------------------------------------
+  Truobox · VPS para Latinoamérica · Soporte en español: truobox.com/soporte
+--------------------------------------------------------------------------------
+EOM

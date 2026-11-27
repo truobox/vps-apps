@@ -1,0 +1,23 @@
+#!/bin/sh
+# Configured as part of the Truobox 1-Click build.
+domain=$(grep '^DOMAIN=' /opt/portainer/.env 2>/dev/null | cut -d= -f2-)
+cat <<EOM
+
+  Portainer está listo en: https://${domain:-<preparando...>}
+
+  Primeros pasos
+    1. Abre la dirección y crea el usuario administrador en los próximos
+       5 minutos: después Portainer bloquea el alta por seguridad. Si pasa:
+         cd /opt/portainer && docker compose restart portainer
+    2. ¿Tu propio dominio? Crea un registro A hacia este servidor y corre:
+         truobox-domain portainer.tudominio.com
+
+  Administrar
+    Archivos:    /opt/portainer  (docker-compose.yml, .env, Caddyfile)
+    Logs:        cd /opt/portainer && docker compose logs -f portainer
+    Actualizar:  cd /opt/portainer && docker compose pull && docker compose up -d
+
+  Guía: https://github.com/truobox/vps-apps/tree/main/apps/portainer
+
+  Para borrar este mensaje: rm -f $(readlink -f "$0")
+EOM

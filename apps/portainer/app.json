@@ -1,0 +1,39 @@
+{
+  "slug": "portainer",
+  "name": "Portainer",
+  "version": "latest",
+  "baseImage": "ubuntu-24.04",
+  "commonScripts": [
+    "010-docker.sh"
+  ],
+  "needsDomain": true,
+  "minRamMB": 512,
+  "minDiskGB": 5,
+  "what": "panel web para administrar contenedores, imágenes, volúmenes y redes de Docker",
+  "officialUrl": "https://www.portainer.io/",
+  "docsUrl": "https://docs.portainer.io/",
+  "installs": [
+    "Docker y Docker Compose (si no están)",
+    "Portainer CE (versión LTS)",
+    "Caddy como proxy con certificado HTTPS automático"
+  ],
+  "access": "https://tu-dominio",
+  "ports": "80 y 443",
+  "updates": "cd /opt/portainer && docker compose pull && docker compose up -d",
+  "faq": [
+    [
+      "No me deja crear el usuario administrador",
+      "Portainer bloquea el alta si pasan 5 minutos sin crearlo. Corre `cd /opt/portainer && docker compose restart portainer` y vuelve a entrar."
+    ],
+    [
+      "¿Puedo desplegar otras apps desde Portainer?",
+      "Sí, desde Stacks pegas un docker-compose y lo levanta. Ojo: Caddy ya ocupa los puertos 80 y 443."
+    ]
+  ],
+  "keywords": [
+    "instalar Portainer en VPS",
+    "Portainer docker compose",
+    "Portainer con HTTPS",
+    "panel Docker web"
+  ]
+}

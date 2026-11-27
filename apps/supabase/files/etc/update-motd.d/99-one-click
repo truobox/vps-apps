@@ -1,0 +1,32 @@
+#!/bin/sh
+# Configured as part of the Truobox 1-Click build.
+domain=$(grep '^DOMAIN=' /opt/supabase/.env 2>/dev/null | cut -d= -f2-)
+cat <<EOM
+
+  Supabase está listo en: https://${domain:-<preparando...>}
+
+  Primeros pasos
+    1. Abre la dirección: es el panel Studio. Tu usuario y contraseña:
+         grep -E '^DASHBOARD_(USERNAME|PASSWORD)=' /opt/supabase/.env
+    2. Las llaves para tu app (la URL del proyecto es https://${domain:-tu-dominio}):
+         grep -E '^(ANON_KEY|SERVICE_ROLE_KEY|SUPABASE_PUBLISHABLE_KEY|SUPABASE_SECRET_KEY)=' /opt/supabase/.env
+       ANON_KEY o SUPABASE_PUBLISHABLE_KEY van en el frontend.
+       SERVICE_ROLE_KEY y SUPABASE_SECRET_KEY saltan la seguridad de filas (RLS):
+       úsalas solo en tu servidor y nunca en el frontend ni en una app móvil.
+    3. ¿Tu propio dominio? Crea un registro A hacia este servidor y corre:
+         truobox-domain supabase.tudominio.com
+    4. Guarda una copia de /opt/supabase/.env: ahí están todas las claves.
+
+  Seguridad
+    Supabase se usa solo por HTTPS (puertos 80 y 443). La API (8000) y Postgres
+    (5432 y 6543) escuchan solo en 127.0.0.1: no abras esos puertos.
+
+  Administrar
+    Archivos:    /opt/supabase  (docker-compose.yml, docker-compose.override.yml, .env, Caddyfile)
+    Logs:        cd /opt/supabase && docker compose logs -f
+    Actualizar:  cd /opt/supabase && sh update.sh && docker compose pull && docker compose up -d
+
+  Guía: https://github.com/truobox/vps-apps/tree/main/apps/supabase
+
+  Para borrar este mensaje: rm -f $(readlink -f "$0")
+EOM

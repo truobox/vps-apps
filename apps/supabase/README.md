@@ -1,75 +1,102 @@
-# Instalar Supabase en un VPS con un comando
+# Instalar Supabase en un VPS
 
-Instalador para poner **Supabase**, backend completo sobre PostgreSQL: base de datos, autenticación, almacenamiento, API y tiempo real (alternativa open source a Firebase), en un VPS con Ubuntu o Debian, con certificado HTTPS automático. Está basado en la receta con la que Truobox instala Supabase en un clic en sus VPS.
+**Supabase**: backend completo sobre PostgreSQL: base de datos, autenticación, almacenamiento, API y tiempo real (alternativa open source a Firebase). Esta es la receta con la que Truobox arma su VPS de Supabase en un clic, y la misma que puedes correr en cualquier VPS con Ubuntu o Debian.
 
-## Requisitos
+## Opción 1: VPS de Truobox con Supabase en un clic
 
-- VPS con Ubuntu 22.04 o posterior, o Debian 12 o posterior, con acceso root.
-- Al menos **4 GB de RAM** y **30 GB de disco** libres.
-- Un dominio o subdominio apuntando a la IP del VPS (registro A). Si todavía no tienes uno, el instalador usa `<tu-ip>.sslip.io` y el HTTPS funciona igual.
+Al crear tu VPS en [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=supabase) eliges **Supabase** y el servidor arranca con la app instalada, sus claves propias y el certificado HTTPS. Al entrar por SSH ves cómo acceder.
+
+## Opción 2: en tu propio VPS, con un comando
+
+Requisitos:
+
+- Ubuntu 24.04 (o Debian 12 / Ubuntu 22.04 en adelante), con acceso root.
+- Al menos **4 GB de RAM** y **30 GB** libres en disco.
+- Un dominio o subdominio con un registro A hacia la IP del VPS. Si todavía no tienes uno, se usa `<tu-ip>.sslip.io` y el HTTPS funciona igual.
 - Puertos 80 y 443 abiertos.
 
-## Instalación
-
-Conéctate al VPS por SSH y corre:
-
 ```bash
-curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/apps/supabase/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh | sudo bash -s -- supabase
 ```
 
-Para no responder preguntas, pasa el dominio de antemano:
+Con el dominio de antemano, sin preguntas:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/apps/supabase/install.sh | sudo DOMAIN=supabase.tudominio.com bash
+curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh | sudo DOMAIN=supabase.tudominio.com bash -s -- supabase
 ```
 
-Si prefieres revisarlo antes de correrlo (es buena práctica):
+Si prefieres revisar el script antes de correrlo (es buena práctica):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/apps/supabase/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh -o install.sh
 less install.sh
-sudo bash install.sh
+sudo bash install.sh supabase
 ```
 
 ## Qué instala
 
 - Docker y Docker Compose (si no están)
-- Supabase con la configuración oficial para Docker y claves propias generadas con su script oficial
-- Caddy como proxy con certificado HTTPS automático
+- Supabase self-hosted 0.8.5, la versión oficial para Docker publicada por Supabase
+- Claves propias de cada servidor (JWT, ANON_KEY, SERVICE_ROLE_KEY, llaves publicable y secreta, y contraseñas) generadas en el primer arranque con los scripts oficiales
+- Caddy como proxy con certificado HTTPS automático; la API y Postgres quedan solo en 127.0.0.1
 
-Todo queda en `/opt/supabase`. Las contraseñas y claves se generan al azar en el primer arranque y se guardan en `/opt/supabase/.env` (solo las puede leer root). Correr el instalador de nuevo no las cambia.
-
-El [`docker-compose.yml`](docker-compose.yml) que se usa está en esta carpeta.
+Las contraseñas y claves se generan **en cada servidor** la primera vez que arranca; ninguna viene en la imagen ni de ejemplo. Correr el instalador de nuevo no las cambia.
 
 ## Acceso
 
-https://tu-dominio (panel Studio y API en la misma dirección)
+https://tu-dominio (panel Studio y API en la misma dirección; usuario y contraseña en /opt/supabase/.env)
+
+Los datos de acceso también aparecen al conectarte por SSH.
+
+## Usar tu propio dominio
+
+Crea un registro A hacia la IP del VPS y corre:
+
+```bash
+truobox-domain supabase.tudominio.com
+```
 
 ## Actualizar
 
 ```
-cd /opt/supabase/upstream && git pull && cd docker && docker compose pull && docker compose up -d
+cd /opt/supabase && sh update.sh && docker compose pull && docker compose up -d
 ```
 
 ## Preguntas frecuentes
 
 **¿Las claves son seguras?**
-Sí. El instalador no usa las claves de ejemplo: genera JWT, ANON_KEY, SERVICE_ROLE_KEY y contraseñas nuevas con el script oficial de Supabase.
+Sí. Nunca se usan las claves de ejemplo: cada servidor genera en su primer arranque su JWT_SECRET, ANON_KEY, SERVICE_ROLE_KEY, llaves publicable y secreta y contraseñas con los scripts oficiales de Supabase. Si alguna quedara con el valor de ejemplo, Supabase no se inicia.
+
+**¿Dónde están las llaves para mi app?**
+En `/opt/supabase/.env`. En el frontend usa `ANON_KEY` o `SUPABASE_PUBLISHABLE_KEY`. `SERVICE_ROLE_KEY` y `SUPABASE_SECRET_KEY` saltan la seguridad de filas (RLS): úsalas solo en tu servidor y nunca en el frontend ni en una app móvil.
+
+**¿Cómo entro al panel Studio?**
+Abre `https://tu-dominio` y usa `DASHBOARD_USERNAME` y `DASHBOARD_PASSWORD` de `/opt/supabase/.env`.
+
+**¿Cómo uso mi propio dominio?**
+Crea un registro A hacia el servidor y corre `truobox-domain supabase.tudominio.com`. Cambia el certificado y las URLs de Supabase, que se reinicia durante un minuto. Si `SITE_URL` apunta a tu frontend, ese valor no se toca.
+
+**¿Cómo me conecto a Postgres?**
+Por el pooler en los puertos 5432 (sesión) y 6543 (transacción), con el usuario `postgres.<POOLER_TENANT_ID>` y `POSTGRES_PASSWORD` de `/opt/supabase/.env`. Solo escuchan en 127.0.0.1: desde tu PC usa un túnel SSH (`ssh -L 5432:127.0.0.1:5432 root@tu-servidor`). Para abrirlo a internet pon `POOLER_BIND_ADDRESS=0.0.0.0` en el `.env` y corre `docker compose up -d`; Docker publica el puerto aunque el firewall lo bloquee.
 
 **¿Por qué 4 GB de RAM?**
 Supabase levanta más de diez contenedores (Postgres, Auth, Storage, Realtime, Studio y otros). Con menos memoria arranca, pero se vuelve inestable.
 
-**¿Dónde están las llaves para mi app?**
-`ANON_KEY` y `SERVICE_ROLE_KEY` están en `/opt/supabase/upstream/docker/.env`. La `SERVICE_ROLE_KEY` nunca va en el frontend.
+**¿Cómo actualizo?**
+Con el actualizador oficial de Supabase: `cd /opt/supabase && sh update.sh`, que conserva tu `.env` y `docker-compose.override.yml`; después `docker compose pull && docker compose up -d`. Haz un respaldo de la base antes.
 
-## Supabase ya instalado, sin administrar nada
+## Cómo está hecha
 
-En [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=supabase) eliges Supabase al crear el VPS y queda instalado en un clic: VPS KVM con disco NVMe, IPv4 dedicada, tráfico ilimitado y soporte en español. [Ver planes VPS](https://www.truobox.com/vps-barato/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=supabase).
+| Carpeta | Qué hace |
+|---|---|
+| [`scripts/`](scripts/) | Se corre al armar la imagen: instala Supabase y descarga lo necesario. Sin claves. |
+| [`files/`](files/) | Archivos que se copian al servidor tal cual (configuración, mensaje de bienvenida). |
+| [`files/var/lib/cloud/scripts/per-instance/001_onboot`](files/var/lib/cloud/scripts/per-instance/001_onboot) | Primer arranque de cada servidor: genera sus claves y deja la app funcionando. |
 
 ---
 
 Documentación oficial de Supabase: https://supabase.com/docs/guides/self-hosting/docker
 
-Otros instaladores: [n8n](../n8n/) · [Coolify](../coolify/) · [WordPress](../wordpress/) · [Portainer](../portainer/) · [EasyPanel](../easypanel/) · [CyberPanel](../cyberpanel/) · [OpenClaw](../openclaw/) · [Servidor de Minecraft](../minecraft/)
+Otras apps: [n8n](../n8n/) · [Coolify](../coolify/) · [WordPress](../wordpress/) · [Portainer](../portainer/) · [OpenClaw](../openclaw/) · [EasyPanel](../easypanel/) · [CyberPanel](../cyberpanel/) · [Servidor de Minecraft](../minecraft/)
 
 <sub>instalar Supabase en VPS · Supabase self hosted · Supabase docker · alternativa a Firebase self hosted</sub>

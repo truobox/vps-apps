@@ -1,0 +1,43 @@
+{
+  "slug": "n8n",
+  "name": "n8n",
+  "version": "latest",
+  "baseImage": "ubuntu-24.04",
+  "commonScripts": [
+    "010-docker.sh"
+  ],
+  "needsDomain": true,
+  "minRamMB": 1024,
+  "minDiskGB": 10,
+  "what": "automatización de flujos de trabajo (alternativa self-hosted a Zapier y Make)",
+  "officialUrl": "https://n8n.io/",
+  "docsUrl": "https://docs.n8n.io/hosting/",
+  "installs": [
+    "Docker y Docker Compose (si no están)",
+    "n8n con su clave de cifrado propia",
+    "Caddy como proxy con certificado HTTPS automático"
+  ],
+  "access": "https://tu-dominio",
+  "ports": "80 y 443",
+  "updates": "cd /opt/n8n && docker compose pull && docker compose up -d",
+  "faq": [
+    [
+      "¿Funcionan los webhooks?",
+      "Sí. El instalador configura `WEBHOOK_URL` con tu dominio en HTTPS, que es lo que piden Telegram, WhatsApp, Stripe y la mayoría de los servicios."
+    ],
+    [
+      "¿Cuánta RAM necesita n8n?",
+      "Con 1 GB arranca; para flujos con muchos datos o ejecuciones en paralelo conviene 2 a 4 GB."
+    ],
+    [
+      "¿Qué pasa si pierdo el archivo .env?",
+      "Guarda una copia de `/opt/n8n/.env`: sin `N8N_ENCRYPTION_KEY` no se pueden leer las credenciales que n8n guardó."
+    ]
+  ],
+  "keywords": [
+    "instalar n8n en VPS",
+    "n8n self hosted",
+    "n8n docker compose",
+    "n8n con HTTPS"
+  ]
+}

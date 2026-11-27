@@ -1,0 +1,31 @@
+#!/bin/sh
+# Configured as part of the Truobox 1-Click build.
+ip=$(cat /var/lib/truobox/public_ip 2>/dev/null)
+[ -n "$ip" ] || ip=$(hostname -I 2>/dev/null | awk '{print $1}')
+if docker service inspect easypanel >/dev/null 2>&1; then
+  url="http://${ip}:3000"
+else
+  url="<preparando...>"
+fi
+cat <<EOM
+
+  EasyPanel está listo en: ${url}
+
+  Primeros pasos
+    1. Abre la dirección y crea tu usuario de inmediato: la primera cuenta
+       que se registra es la de administrador.
+    2. ¿Tu propio dominio? Crea un registro A hacia este servidor y asígnalo
+       al panel en Settings; EasyPanel emite el certificado HTTPS solo.
+    3. Con el dominio funcionando, entra siempre por https. El puerto 3000 lo
+       publica Docker, así que ufw no lo filtra.
+
+  Administrar
+    Datos:       /etc/easypanel
+    Servicios:   docker service ls
+    Logs:        docker service logs -f easypanel
+    Actualizar:  desde el panel, en Settings
+
+  Guía: https://github.com/truobox/vps-apps/tree/main/apps/easypanel
+
+  Para borrar este mensaje: rm -f $(readlink -f "$0")
+EOM

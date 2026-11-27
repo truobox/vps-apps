@@ -1,0 +1,66 @@
+#!/bin/bash
+# First boot (and end of the one-command install): CyberPanel's official installer, with an admin
+# password generated on this server. It runs here and not at build time because the installer
+# creates the panel's own secrets (see scripts/010-cyberpanel.sh). Takes 10 to 20 minutes.
+# Re-runs keep the password and skip the installer once the panel is ready.
+set -euo pipefail
+# shellcheck source=/dev/null
+. /usr/local/lib/truobox/lib.sh
+# Read by save_app_state in lib.sh.
+# shellcheck disable=SC2034
+{ APP_NAME="CyberPanel"; APP_SLUG="cyberpanel"; APP_DIR="/opt/cyberpanel"; CADDY_UPSTREAM=""; }
+ENV_FILE="$APP_DIR/.env"
+LOG=/var/log/truobox-cyberpanel-install.log
+INSTALLER_URL="https://cyberpanel.net/install.sh"
+# SSH is let in again even if the installation fails, so nobody is locked out of the server.
+trap release_ssh EXIT
+
+install -d -m 700 "$APP_DIR"
+env_keep "$ENV_FILE" ADMIN_PASSWORD "$(random_secret 12)"
+ADMIN_PASSWORD=$(env_get "$ENV_FILE" ADMIN_PASSWORD)
+mkdir -p "$TRUOBOX_STATE"
+public_ip > "$TRUOBOX_STATE/public_ip" || true
+
+if [ "$(env_get "$ENV_FILE" INSTALL_STATUS)" = "ready" ]; then
+  info "CyberPanel ya está instalado en este servidor."
+  save_app_state
+  exit 0
+fi
+
+fail() { env_put "$ENV_FILE" INSTALL_STATUS failed; die "$*"; }
+
+[ ! -d /usr/local/CyberCP ] || fail "este servidor ya tiene CyberPanel (o un intento de instalación que quedó a medias). Usa un VPS limpio."
+if ss -Hltn '( sport = :80 or sport = :443 )' 2>/dev/null | grep -q .; then
+  fail "los puertos 80 o 443 ya están en uso. CyberPanel necesita un VPS limpio."
+fi
+
+env_put "$ENV_FILE" INSTALL_STATUS installing
+info "Instalando CyberPanel con OpenLiteSpeed (tarda entre 10 y 20 minutos; avance en $LOG)"
+work=$(mktemp -d /root/cyberpanel-install.XXXXXX)
+# The installer reads the password from a root-only file (CP_ADMIN_PASSWORD_FILE), so it never
+# appears on a command line or in its logs.
+(umask 077; printf '%s\n' "$ADMIN_PASSWORD" > "$work/admin-password")
+curl -fsSL --retry 3 "$INSTALLER_URL" -o "$work/install.sh" || { rm -rf "$work"; fail "no pude descargar el instalador de CyberPanel ($INSTALLER_URL)."; }
+
+# -v ols: OpenLiteSpeed (free edition); -a: Memcached and Redis with their PHP extensions.
+if (cd "$work" && HOME=/root CP_ADMIN_PASSWORD_FILE="$work/admin-password" sh ./install.sh -v ols -a </dev/null) 2>&1 | tee -a "$LOG"; then
+  rm -rf "$work"
+else
+  rm -rf "$work"
+  fail "el instalador de CyberPanel terminó con error. Revisa $LOG."
+fi
+
+[ -x /usr/bin/adminPass ] || fail "el instalador terminó pero no dejó el comando adminPass. Revisa $LOG."
+# Belt and braces: the admin must have this server's password, never an installer default.
+if [ "$(head -n 1 /etc/cyberpanel/adminPass 2>/dev/null)" != "$ADMIN_PASSWORD" ]; then
+  bash /usr/bin/adminPass "$ADMIN_PASSWORD" >/dev/null || fail "no pude asignar la contraseña de administrador. Revisa $LOG."
+fi
+chmod 600 /etc/cyberpanel/adminPass
+
+for _ in $(seq 1 90); do
+  curl -fsSk -o /dev/null --max-time 3 https://127.0.0.1:8090/ 2>/dev/null && break
+  sleep 2
+done
+
+env_put "$ENV_FILE" INSTALL_STATUS ready
+save_app_state

@@ -1,0 +1,60 @@
+{
+  "slug": "wordpress",
+  "name": "WordPress",
+  "version": "latest",
+  "baseImage": "ubuntu-24.04",
+  "commonScripts": [
+    "010-docker.sh"
+  ],
+  "needsDomain": true,
+  "minRamMB": 1024,
+  "minDiskGB": 20,
+  "what": "el gestor de contenidos más usado del mundo",
+  "officialUrl": "https://wordpress.org/",
+  "docsUrl": "https://hub.docker.com/_/wordpress",
+  "installs": [
+    "Docker y Docker Compose (si no están)",
+    "WordPress oficial (Apache + PHP) con MariaDB 11.4 LTS y claves de base de datos propias de tu servidor",
+    "Caddy como proxy con certificado HTTPS automático",
+    "WP-CLI listo para usar y protecciones básicas: sin PHP en uploads, XML-RPC cerrado y editor de archivos desactivado"
+  ],
+  "access": "https://tu-dominio",
+  "ports": "80 y 443",
+  "updates": "WordPress, temas y plugins se actualizan desde el escritorio de WordPress (las actualizaciones menores de seguridad son automáticas). PHP, servidor web y base de datos: cd /opt/wordpress && docker compose pull && docker compose up -d",
+  "faq": [
+    [
+      "¿Sirve para WooCommerce?",
+      "Sí. Para una tienda con tráfico conviene 2 GB de RAM o más y agregar un plugin de caché."
+    ],
+    [
+      "¿Dónde están mis archivos?",
+      "En `/opt/wordpress/html` (temas, plugins y uploads en `wp-content`), accesibles por SFTP con tu usuario del servidor. La base de datos vive en el volumen `wordpress_db_data`; para un respaldo: `cd /opt/wordpress && docker compose exec -T db sh -c 'mariadb-dump -uwordpress -p\"$MARIADB_PASSWORD\" wordpress' > respaldo.sql`."
+    ],
+    [
+      "¿Cómo cambio el dominio?",
+      "Crea un registro A hacia el servidor y corre `truobox-domain www.tudominio.com`: el certificado y la dirección de WordPress cambian solos. Para corregir enlaces viejos dentro de tus entradas: `cd /opt/wordpress && docker compose run --rm cli wp search-replace https://dominio-viejo https://www.tudominio.com`."
+    ],
+    [
+      "¿Por qué no funciona Jetpack o la app móvil de WordPress?",
+      "Necesitan XML-RPC, que viene cerrado porque es el blanco favorito de los ataques de contraseñas. Para abrirlo, borra el bloque `xmlrpc.php` de `/opt/wordpress/config/apache-hardening.conf` y corre `cd /opt/wordpress && docker compose restart wordpress`."
+    ],
+    [
+      "¿WordPress puede enviar correos?",
+      "El servidor no trae un servidor de correo. Instala un plugin SMTP (por ejemplo WP Mail SMTP) con tu cuenta de correo para que lleguen los avisos y los restablecimientos de contraseña."
+    ],
+    [
+      "¿Qué pasa si pierdo el archivo .env?",
+      "Guarda una copia de `/opt/wordpress/.env`: MariaDB solo toma esas claves al crear la base, así que sin ellas WordPress no puede conectarse."
+    ],
+    [
+      "¿Y si prefiero no administrar el servidor?",
+      "En Truobox hay hosting WordPress administrado, con respaldos y actualizaciones incluidos."
+    ]
+  ],
+  "keywords": [
+    "instalar WordPress en VPS",
+    "WordPress docker compose",
+    "WordPress con HTTPS en VPS",
+    "WordPress Ubuntu VPS"
+  ]
+}

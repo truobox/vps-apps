@@ -1,0 +1,55 @@
+#!/bin/bash
+# Approves the Control UI pairing request of your browser.
+# Opening the Control UI from a new browser asks for pairing ("pairing required"); this lists the
+# pending requests and approves the one you choose (or all of them with --yes).
+#   openclaw-pair          # interactive
+#   openclaw-pair --yes    # approve every pending request
+# Adapted from digitalocean/droplet-1-clicks (MIT).
+set -euo pipefail
+# shellcheck source=/dev/null
+. /usr/local/lib/truobox/lib.sh
+[ "$(id -u)" -eq 0 ] || die "corre el comando como root."
+
+yes=0
+case "${1:-}" in --yes|-y) yes=1 ;; esac
+
+# One line per pending request: <requestId><TAB><description>.
+# The JSON is parsed with the container's Node, so the host needs no jq.
+pending() {
+  openclaw devices list --json 2>/dev/null | (cd /opt/openclaw && docker compose exec -T openclaw-gateway node -e '
+    let s = "";
+    process.stdin.on("data", (d) => (s += d)).on("end", () => {
+      for (const p of JSON.parse(s).pending || []) {
+        const name = p.displayName || p.clientId || p.deviceId || "dispositivo";
+        const ip = p.remoteIp || p.ip || "";
+        console.log(p.requestId + "\t" + name + (ip ? " desde " + ip : ""));
+      }
+    });')
+}
+
+requests=""
+for _ in $(seq 1 12); do
+  requests=$(pending || true)
+  [ -n "$requests" ] && break
+  [ "$yes" = 1 ] && break
+  info "No hay solicitudes pendientes. Abre el panel, pega el token y pulsa Conectar; reviso de nuevo en 5 segundos (Ctrl+C para salir)."
+  sleep 5
+done
+[ -n "$requests" ] || die "no hay solicitudes de vinculación pendientes."
+
+approved=0
+while IFS=$'\t' read -r id desc; do
+  [ -n "$id" ] || continue
+  if [ "$yes" != 1 ]; then
+    read -r -p "¿Aprobar ${desc} (${id})? [s/N] " answer < /dev/tty || answer=""
+    case "${answer,,}" in s|si|sí|y|yes) ;; *) continue ;; esac
+  fi
+  if openclaw devices approve "$id" >/dev/null; then
+    info "Aprobado: ${desc}"
+    approved=$((approved + 1))
+  else
+    warn "no se pudo aprobar ${id}; revisa con: openclaw devices list"
+  fi
+done <<< "$requests"
+
+[ "$approved" -eq 0 ] || info "Listo. Recarga el panel de OpenClaw en tu navegador."

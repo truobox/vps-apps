@@ -1,0 +1,62 @@
+#!/bin/bash
+# First boot (and end of the one-command install): this server's own keys, domain and start.
+# Keys are generated here, never at build time, so no two servers share them. Re-runs keep them.
+# Adapted from digitalocean/droplet-1-clicks (MIT).
+set -euo pipefail
+# shellcheck source=/dev/null
+. /usr/local/lib/truobox/lib.sh
+# shellcheck disable=SC2034  # read by save_app_state in lib.sh
+APP_NAME="Supabase" APP_SLUG="supabase" APP_DIR="/opt/supabase" CADDY_UPSTREAM="api-gw:8000"
+# Let root in again even if something below fails (no-op outside images).
+trap release_ssh EXIT
+cd "$APP_DIR"
+
+# True while KEY still holds the value shipped in .env.example.
+is_example() { [ "$(env_get .env "$1")" = "$(env_get .env.example "$1")" ]; }
+
+DOMAIN=$(resolve_domain .env)
+if [ ! -f .env ]; then
+  # DOMAIN goes first: the URLs below reference it, so `truobox-domain` only has to change DOMAIN.
+  { printf 'DOMAIN=%s\n\n' "$DOMAIN"; cat .env.example; } > .env
+  chmod 600 .env
+fi
+env_put .env DOMAIN "$DOMAIN"
+
+if is_example JWT_SECRET; then
+  info "Generando las claves propias de este servidor"
+  sh ./utils/generate-keys.sh --update-env >/dev/null
+fi
+if [ -z "$(env_get .env SUPABASE_PUBLISHABLE_KEY)" ]; then
+  sh ./utils/add-new-auth-keys.sh --update-env >/dev/null
+fi
+rm -f .env.old
+chmod 600 .env
+
+# Never start with the public example secrets.
+for key in JWT_SECRET ANON_KEY SERVICE_ROLE_KEY POSTGRES_PASSWORD DASHBOARD_PASSWORD SECRET_KEY_BASE VAULT_ENC_KEY; do
+  if is_example "$key"; then die "$key sigue con el valor de ejemplo; no se inicia Supabase."; fi
+done
+
+if is_example POOLER_TENANT_ID; then env_put .env POOLER_TENANT_ID "$(random_secret 8)"; fi
+# Only values still at their example default are set, so customizations survive re-runs
+# (e.g. SITE_URL pointing to the customer's frontend).
+# shellcheck disable=SC2016  # ${DOMAIN} is literal: Docker Compose expands it from .env
+{
+  if is_example SUPABASE_PUBLIC_URL; then env_put .env SUPABASE_PUBLIC_URL 'https://${DOMAIN}'; fi
+  if is_example API_EXTERNAL_URL; then env_put .env API_EXTERNAL_URL 'https://${DOMAIN}/auth/v1'; fi
+  if is_example SITE_URL; then env_put .env SITE_URL 'https://${DOMAIN}'; fi
+  if is_example PROXY_DOMAIN; then env_put .env PROXY_DOMAIN '${DOMAIN}'; fi
+}
+if is_example COMPOSE_FILE; then env_put .env COMPOSE_FILE docker-compose.yml:docker-compose.override.yml; fi
+
+write_caddyfile Caddyfile "$DOMAIN" "$CADDY_UPSTREAM"
+save_app_state
+
+# Studio can take a while to report healthy and the gateway waits for it: retry instead of failing.
+info "Iniciando Supabase"
+for attempt in 1 2 3; do
+  if docker compose up -d; then break; fi
+  [ "$attempt" -lt 3 ] || die "Supabase no terminó de iniciar. Revisa: cd $APP_DIR && docker compose ps"
+  warn "Supabase aún no está listo (intento $attempt de 3); reintentando en 30 segundos."
+  sleep 30
+done

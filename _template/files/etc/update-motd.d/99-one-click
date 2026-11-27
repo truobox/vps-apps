@@ -1,0 +1,21 @@
+#!/bin/sh
+# Configured as part of the Truobox 1-Click build.
+domain=$(grep '^DOMAIN=' /opt/myapp/.env 2>/dev/null | cut -d= -f2-)
+cat <<EOM
+
+  myapp está listo en: https://${domain:-<preparando...>}
+
+  Primeros pasos
+    1. Abre la dirección y crea la cuenta de propietario de myapp.
+    2. ¿Tu propio dominio? Crea un registro A hacia este servidor y corre:
+         truobox-domain myapp.tudominio.com
+
+  Administrar
+    Archivos:    /opt/myapp  (docker-compose.yml, .env, Caddyfile)
+    Logs:        cd /opt/myapp && docker compose logs -f myapp
+    Actualizar:  cd /opt/myapp && docker compose pull && docker compose up -d
+
+  Guía: https://github.com/truobox/vps-apps/tree/main/apps/myapp
+
+  Para borrar este mensaje: rm -f $(readlink -f "$0")
+EOM

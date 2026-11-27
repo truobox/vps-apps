@@ -1,0 +1,52 @@
+{
+  "slug": "coolify",
+  "name": "Coolify",
+  "version": "latest",
+  "baseImage": "ubuntu-24.04",
+  "commonScripts": [
+    "010-docker.sh"
+  ],
+  "needsDomain": false,
+  "minRamMB": 2048,
+  "minDiskGB": 30,
+  "what": "plataforma para desplegar apps, bases de datos y servicios desde Git (alternativa self-hosted a Heroku, Vercel y Netlify)",
+  "officialUrl": "https://coolify.io/",
+  "docsUrl": "https://coolify.io/docs/",
+  "installs": [
+    "Docker y Docker Compose (si no están)",
+    "Coolify con su instalador oficial, con secretos y llave SSH propios de tu servidor",
+    "Una cuenta de administrador ya creada, para que nadie tome la página de registro antes que tú",
+    "El acceso SSH de Coolify a este mismo servidor, listo para desplegar aquí"
+  ],
+  "access": "http://IP-del-VPS:8000 (usuario y contraseña en /root/coolify-admin.txt; después le asignas un dominio con HTTPS desde Settings)",
+  "ports": "80 y 443 (TCP, y UDP para HTTP/3), 8000, 6001 y 6002",
+  "updates": "Desde el panel de Coolify (Settings > Update) o con `truobox-coolify update`.",
+  "faq": [
+    [
+      "¿Coolify o EasyPanel?",
+      "Los dos despliegan apps en Docker con interfaz web. Coolify es open source completo y tiene más integraciones con Git; EasyPanel es más simple de entrar."
+    ],
+    [
+      "¿Necesito un VPS limpio?",
+      "Sí: Coolify usa los puertos 80 y 443 para su proxy. Instálalo en un VPS sin otro servidor web."
+    ],
+    [
+      "¿Dónde están el usuario y la contraseña?",
+      "En `/root/coolify-admin.txt`. La cuenta se crea al instalar, así la página de registro nunca queda abierta. Cambia el correo y la contraseña en tu perfil al entrar."
+    ],
+    [
+      "Coolify dice que este servidor no está disponible",
+      "Corre `truobox-coolify repair-ssh`: vuelve a autorizar la llave con la que Coolify entra como root, usa el puerto SSH real del servidor y prueba la conexión."
+    ],
+    [
+      "¿Qué es el ajuste del instalador?",
+      "Desde Coolify 4.6.0 el instalador oficial puede elegir una versión de imagen auxiliar que no existe. El script la fija en `latest`; si el instalador ya viene corregido, el ajuste no hace nada."
+    ]
+  ],
+  "keywords": [
+    "instalar Coolify en VPS",
+    "Coolify self hosted",
+    "alternativa a Vercel self hosted",
+    "Coolify Ubuntu"
+  ]
+}

@@ -1,0 +1,16 @@
+#!/bin/bash
+# First boot (and end of the one-command install): domain and start.
+set -euo pipefail
+# shellcheck source=/dev/null
+. /usr/local/lib/truobox/lib.sh
+# shellcheck disable=SC2034 # read by save_app_state in lib.sh
+{ APP_NAME="Portainer"; APP_SLUG="portainer"; APP_DIR="/opt/portainer"; CADDY_UPSTREAM="portainer:9000"; }
+cd "$APP_DIR"
+
+DOMAIN=$(resolve_domain .env)
+env_put .env DOMAIN "$DOMAIN"
+write_caddyfile Caddyfile "$DOMAIN" "$CADDY_UPSTREAM"
+docker compose up -d
+
+save_app_state
+release_ssh

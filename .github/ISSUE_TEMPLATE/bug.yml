@@ -1,0 +1,36 @@
+name: Una app no se instala o no funciona
+description: Reporta un problema con una receta
+labels: [bug]
+body:
+  - type: input
+    id: app
+    attributes:
+      label: App
+      placeholder: n8n
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Cómo la instalaste
+      options:
+        - install.sh en mi VPS
+        - VPS de Truobox con la app en un clic
+        - Imagen propia con Packer
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Sistema operativo
+      placeholder: Ubuntu 24.04
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Qué pasó
+      description: Pega la salida del instalador (sin contraseñas ni claves).
+      render: text
+    validations:
+      required: true

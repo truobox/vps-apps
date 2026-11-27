@@ -1,0 +1,23 @@
+#!/bin/sh
+# Configured as part of the Truobox 1-Click build.
+domain=$(grep '^DOMAIN=' /opt/n8n/.env 2>/dev/null | cut -d= -f2-)
+cat <<EOM
+
+  n8n está listo en: https://${domain:-<preparando...>}
+
+  Primeros pasos
+    1. Abre la dirección y crea la cuenta de propietario de n8n.
+    2. ¿Tu propio dominio? Crea un registro A hacia este servidor y corre:
+         truobox-domain n8n.tudominio.com
+    3. Guarda una copia de /opt/n8n/.env: sin N8N_ENCRYPTION_KEY no se pueden
+       leer las credenciales que n8n guardó.
+
+  Administrar
+    Archivos:    /opt/n8n  (docker-compose.yml, .env, Caddyfile)
+    Logs:        cd /opt/n8n && docker compose logs -f n8n
+    Actualizar:  cd /opt/n8n && docker compose pull && docker compose up -d
+
+  Guía: https://github.com/truobox/vps-apps/tree/main/apps/n8n
+
+  Para borrar este mensaje: rm -f $(readlink -f "$0")
+EOM

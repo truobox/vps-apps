@@ -1,34 +1,36 @@
-# Instalar Portainer en un VPS con un comando
+# Instalar Portainer en un VPS
 
-Instalador para poner **Portainer**, panel web para administrar contenedores, imágenes, volúmenes y redes de Docker, en un VPS con Ubuntu o Debian, con certificado HTTPS automático. Está basado en la receta con la que Truobox instala Portainer en un clic en sus VPS.
+**Portainer**: panel web para administrar contenedores, imágenes, volúmenes y redes de Docker. Esta es la receta con la que Truobox arma su VPS de Portainer en un clic, y la misma que puedes correr en cualquier VPS con Ubuntu o Debian.
 
-## Requisitos
+## Opción 1: VPS de Truobox con Portainer en un clic
 
-- VPS con Ubuntu 22.04 o posterior, o Debian 12 o posterior, con acceso root.
-- Al menos **512 MB de RAM** y **5 GB de disco** libres.
-- Un dominio o subdominio apuntando a la IP del VPS (registro A). Si todavía no tienes uno, el instalador usa `<tu-ip>.sslip.io` y el HTTPS funciona igual.
+Al crear tu VPS en [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=portainer) eliges **Portainer** y el servidor arranca con la app instalada, sus claves propias y el certificado HTTPS. Al entrar por SSH ves cómo acceder.
+
+## Opción 2: en tu propio VPS, con un comando
+
+Requisitos:
+
+- Ubuntu 24.04 (o Debian 12 / Ubuntu 22.04 en adelante), con acceso root.
+- Al menos **512 MB de RAM** y **5 GB** libres en disco.
+- Un dominio o subdominio con un registro A hacia la IP del VPS. Si todavía no tienes uno, se usa `<tu-ip>.sslip.io` y el HTTPS funciona igual.
 - Puertos 80 y 443 abiertos.
 
-## Instalación
-
-Conéctate al VPS por SSH y corre:
-
 ```bash
-curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/apps/portainer/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh | sudo bash -s -- portainer
 ```
 
-Para no responder preguntas, pasa el dominio de antemano:
+Con el dominio de antemano, sin preguntas:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/apps/portainer/install.sh | sudo DOMAIN=portainer.tudominio.com bash
+curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh | sudo DOMAIN=portainer.tudominio.com bash -s -- portainer
 ```
 
-Si prefieres revisarlo antes de correrlo (es buena práctica):
+Si prefieres revisar el script antes de correrlo (es buena práctica):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/apps/portainer/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh -o install.sh
 less install.sh
-sudo bash install.sh
+sudo bash install.sh portainer
 ```
 
 ## Qué instala
@@ -37,13 +39,21 @@ sudo bash install.sh
 - Portainer CE (versión LTS)
 - Caddy como proxy con certificado HTTPS automático
 
-Todo queda en `/opt/portainer`. Las contraseñas y claves se generan al azar en el primer arranque y se guardan en `/opt/portainer/.env` (solo las puede leer root). Correr el instalador de nuevo no las cambia.
-
-El [`docker-compose.yml`](docker-compose.yml) que se usa está en esta carpeta.
+Las contraseñas y claves se generan **en cada servidor** la primera vez que arranca; ninguna viene en la imagen ni de ejemplo. Correr el instalador de nuevo no las cambia.
 
 ## Acceso
 
 https://tu-dominio
+
+Los datos de acceso también aparecen al conectarte por SSH.
+
+## Usar tu propio dominio
+
+Crea un registro A hacia la IP del VPS y corre:
+
+```bash
+truobox-domain portainer.tudominio.com
+```
 
 ## Actualizar
 
@@ -59,14 +69,18 @@ Portainer bloquea el alta si pasan 5 minutos sin crearlo. Corre `cd /opt/portain
 **¿Puedo desplegar otras apps desde Portainer?**
 Sí, desde Stacks pegas un docker-compose y lo levanta. Ojo: Caddy ya ocupa los puertos 80 y 443.
 
-## Portainer ya instalado, sin administrar nada
+## Cómo está hecha
 
-En [Truobox](https://www.truobox.com/apps/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=portainer) eliges Portainer al crear el VPS y queda instalado en un clic: VPS KVM con disco NVMe, IPv4 dedicada, tráfico ilimitado y soporte en español. [Ver planes VPS](https://www.truobox.com/vps-barato/?utm_source=github&utm_medium=referral&utm_campaign=vps-apps&utm_content=portainer).
+| Carpeta | Qué hace |
+|---|---|
+| [`scripts/`](scripts/) | Se corre al armar la imagen: instala Portainer y descarga lo necesario. Sin claves. |
+| [`files/`](files/) | Archivos que se copian al servidor tal cual (configuración, mensaje de bienvenida). |
+| [`files/var/lib/cloud/scripts/per-instance/001_onboot`](files/var/lib/cloud/scripts/per-instance/001_onboot) | Primer arranque de cada servidor: genera sus claves y deja la app funcionando. |
 
 ---
 
 Documentación oficial de Portainer: https://docs.portainer.io/
 
-Otros instaladores: [n8n](../n8n/) · [Coolify](../coolify/) · [WordPress](../wordpress/) · [Supabase](../supabase/) · [EasyPanel](../easypanel/) · [CyberPanel](../cyberpanel/) · [OpenClaw](../openclaw/) · [Servidor de Minecraft](../minecraft/)
+Otras apps: [n8n](../n8n/) · [Coolify](../coolify/) · [WordPress](../wordpress/) · [Supabase](../supabase/) · [OpenClaw](../openclaw/) · [EasyPanel](../easypanel/) · [CyberPanel](../cyberpanel/) · [Servidor de Minecraft](../minecraft/)
 
 <sub>instalar Portainer en VPS · Portainer docker compose · Portainer con HTTPS · panel Docker web</sub>
