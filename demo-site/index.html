@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vps-apps — prueba web</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
+  header{padding:48px 24px 24px;text-align:center}
+  h1{margin:0 0 8px;font-size:42px} p.lead{color:#94a3b8;max-width:640px;margin:0 auto}
+  .badge{display:inline-block;background:#14532d;color:#bbf7d0;padding:6px 12px;border-radius:999px;font-size:13px;margin-bottom:16px}
+  main{max-width:900px;margin:0 auto;padding:24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:20px}
+  .card h2{margin:0 0 8px;font-size:20px} .card p{color:#94a3b8;margin:0 0 12px;line-height:1.5}
+  code{background:#020617;padding:2px 6px;border-radius:6px;color:#7dd3fc}
+  .btn{display:inline-block;background:#2563eb;color:white;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:600}
+  .btn.secondary{background:#334155}
+  footer{text-align:center;color:#64748b;padding:32px;font-size:14px}
+  .ok{color:#4ade80;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">● Servidor web funcionando</div>
+  <h1>vps-apps</h1>
+  <p class="lead">Recetas 1-Click de Truobox para VPS Ubuntu/Debian. Esta es una página de prueba servida desde esta misma máquina.</p>
+</header>
+<main>
+  <div class="grid">
+    <section class="card">
+      <h2>🏆 La más fácil: Portainer</h2>
+      <p>512 MB de RAM, un solo contenedor Docker + Caddy con HTTPS automático. Panel web para gestionar Docker.</p>
+      <p><code>curl -fsSL https://raw.githubusercontent.com/truobox/vps-apps/main/install.sh | sudo bash -s -- portainer</code></p>
+      <p class="ok">En un VPS real: acceso en https://tu-dominio</p>
+    </section>
+    <section class="card">
+      <h2>🚀 Otras apps</h2>
+      <p>n8n y WordPress (1 GB) · Coolify, EasyPanel, OpenClaw, Minecraft (2 GB) · Supabase (4 GB)</p>
+      <p>Cambia <code>portainer</code> por el nombre de la app en el comando de arriba.</p>
+    </section>
+    <section class="card">
+      <h2>✅ Esta prueba</h2>
+      <p>Index sencillo + servidor web local (Python) en el puerto 8000. Sin Docker en este entorno, por eso no levanto Portainer real aquí.</p>
+      <a class="btn" href="#" onclick="document.getElementById('t').textContent=new Date().toLocaleString('es');return false;">Probar botón</a>
+      <p id="t" style="margin-top:12px"></p>
+    </section>
+  </div>
+</main>
+<footer>Hecho con vps-apps · <code>apps/portainer/</code></footer>
+</body>
+</html>
