@@ -1,9 +1,14 @@
 name: lint
 
+# Manual only since 2026-12-16 (founder's rule): this workflow runs on GitHub Actions
+# only when someone dispatches it (Actions tab, or `gh workflow run`), never on its own.
+# Triggers removed, kept for reference (`paths:` tells what this unit covers).
+# To bring one back, move it under `on:` again.
+# push:
+#   branches: [main]
+# pull_request:
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
